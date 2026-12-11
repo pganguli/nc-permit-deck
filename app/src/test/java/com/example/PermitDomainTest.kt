@@ -2,6 +2,7 @@ package com.example
 
 import com.example.data.local.CardProgressEntity
 import com.example.data.local.Converters
+import com.example.data.local.QuestionEntity
 import com.example.data.local.QuestionWithProgress
 import com.example.domain.ExamGenerator
 import com.example.domain.MasteryCalculator
@@ -418,7 +419,11 @@ class PermitDomainTest {
 
   @Test
   fun signsTest_coversEverySignWithDistinctMeaningsAndNoOverlappingRailroadOptions() {
-    val test = ExamGenerator.generateSignsTest(NC, Random(7))
+    // Many seeds: distractors are random, so one seed can miss a bad combination.
+    repeat(50) { seed -> checkSignsTest(ExamGenerator.generateSignsTest(NC, Random(seed))) }
+  }
+
+  private fun checkSignsTest(test: List<QuestionEntity>) {
     assertEquals(NC.signTexts.size, test.size)
     assertEquals(NC.signTexts.map { it.first }.toSet(), test.mapNotNull { it.signType }.toSet())
     test.forEach { q ->

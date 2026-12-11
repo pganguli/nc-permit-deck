@@ -131,8 +131,8 @@ object ExamGenerator {
 
   /**
    * Practice signs test: one question per sign in the bank, shown as a graphic with no wording,
-   * asking what it means. Distractors are other signs' meanings (never the other railroad sign,
-   * whose meaning overlaps). These questions are synthetic and are not tracked as flashcards.
+   * asking what it means. Distractors are other signs' meanings, never both railroad signs in one
+   * question, since their meanings overlap. These questions are synthetic and are not tracked as flashcards.
    * Empty if the bank has no signs test.
    */
   fun generateSignsTest(bank: QuestionBank, random: Random = Random.Default): List<QuestionEntity> {
@@ -142,11 +142,14 @@ object ExamGenerator {
     val railroad = setOf(TrafficSignType.RAILROAD_CIRCLE, TrafficSignType.RAILROAD_CROSSBUCK)
     return signs.shuffled(random).map { entry ->
       val (sign, text) = entry
-      val pool =
-        signs
-          .filter { (other, _) -> other != sign && !(sign in railroad && other in railroad) }
-          .shuffled(random)
-      val options = (listOf(entry) + pool.take(3)).shuffled(random).map { it.second.shortMeaning }
+      // Never offer both railroad meanings in one question: they overlap.
+      val chosen = mutableListOf(entry)
+      for (candidate in signs.filter { it.first != sign }.shuffled(random)) {
+        if (chosen.size == 4) break
+        val clashes = candidate.first in railroad && chosen.any { it.first in railroad }
+        if (!clashes) chosen += candidate
+      }
+      val options = chosen.shuffled(random).map { it.second.shortMeaning }
       QuestionEntity(
         id = SIGN_QUESTION_ID_PREFIX + sign.name,
         bankId = bank.id,
