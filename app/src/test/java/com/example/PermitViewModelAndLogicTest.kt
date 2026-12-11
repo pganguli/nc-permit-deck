@@ -205,7 +205,8 @@ class PermitViewModelAndLogicTest {
 
       vm.selectCategory(HandbookCategory.SIGNS_MARKINGS)
       advanceUntilIdle()
-      assertEquals(signsCount, vm.uiState.value.queue.size)
+      // A topic larger than the daily allowance is capped by it.
+      assertEquals(minOf(signsCount, NEW_CARDS_PER_DAY), vm.uiState.value.queue.size)
 
       // AGAIN re-inserts the card 4 slots later.
       val firstCardId = vm.uiState.value.currentCard!!.question.id
@@ -213,7 +214,7 @@ class PermitViewModelAndLogicTest {
       vm.rateCard(AnkiRating.AGAIN)
       assertEquals(1, vm.uiState.value.currentIndex)
       assertEquals(1, vm.uiState.value.againInSession)
-      assertEquals(signsCount + 1, vm.uiState.value.queue.size)
+      assertEquals(minOf(signsCount, NEW_CARDS_PER_DAY) + 1, vm.uiState.value.queue.size)
       assertEquals(firstCardId, vm.uiState.value.queue[4].question.id)
 
       // GOOD, then reload immediately: reload must wait for the write to land.
@@ -225,7 +226,8 @@ class PermitViewModelAndLogicTest {
       val reloaded = vm.uiState.value.queue.map { it.question.id }
       assertEquals(firstCardId, reloaded.first()) // lapsed review comes first
       assertTrue(secondCardId !in reloaded) // scheduled a day out
-      assertEquals(signsCount - 1, reloaded.size)
+      // 1 lapsed review + whatever new-card allowance remains after the 2 cards just studied.
+      assertEquals(1 + minOf(signsCount - 2, NEW_CARDS_PER_DAY - 2), reloaded.size)
 
       repeat(reloaded.size) {
         vm.flipCard()

@@ -351,10 +351,12 @@ class PermitDomainTest {
 
     val masteries = MasteryCalculator.compute(items, nowMillis = 10_000L)
     val rules = masteries.first { it.category == HandbookCategory.RULES_SPEED }
-    assertEquals(91, rules.accuracyPct)
+    // Every card answered right twice on exams; rul_01 and rul_02 also missed once each.
+    val expectedAccuracy = Math.round(rules.totalCards * 2 * 100.0 / (rules.totalCards * 2 + 2)).toInt()
+    assertEquals(expectedAccuracy, rules.accuracyPct)
     assertEquals(rules.totalCards, rules.masteredCards)
     assertEquals(100, rules.masteryPct)
-    assertFalse("Category with 91% accuracy and mastered cards should not flag Needs Focus", rules.needsAttention)
+    assertFalse("High accuracy with mastered cards should not flag Needs Focus", rules.needsAttention)
 
     val points = masteries.first { it.category == HandbookCategory.POINTS_PRIVILEGES }
     assertEquals(0, points.masteredCards)
