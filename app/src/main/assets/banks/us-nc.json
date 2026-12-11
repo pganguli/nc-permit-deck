@@ -4,7 +4,7 @@
   "id": "us-nc",
   "name": "North Carolina",
   "language": "en-US",
-  "version": "2026.12.0",
+  "version": "2026.12.7",
   "source": {
     "title": "North Carolina Driver Handbook",
     "publisher": "North Carolina Division of Motor Vehicles",
@@ -32,15 +32,15 @@
       "id": "alcohol_dwi",
       "title": "Alcohol, DWI & Chemical Testing",
       "shortTitle": "DWI Laws",
-      "source": "Ch. 2: Alcohol & the Law",
-      "summary": "BAC limits (0.08%, 0.04%, any alcohol/drugs under 21), test refusals, and DWI penalties."
+      "source": "Ch. 2: Alcohol and the Law; Ch. 4 (pp. 41–42)",
+      "summary": "BAC limits (0.08%, 0.04% commercial), impairment at any level, under-21 rules, chemical test refusals, and DWI penalties."
     },
     {
       "id": "points_privileges",
       "title": "Points & Suspensions",
       "shortTitle": "Points",
-      "source": "Ch. 3: Driving Privilege",
-      "summary": "12-point suspension rule, violation point schedule, and Driver Improvement Clinics."
+      "source": "Ch. 3: Your Driving Privilege",
+      "summary": "12-point rule (8 after reinstatement), regular and commercial point schedules, Driver Improvement Clinics, and suspensions."
     },
     {
       "id": "rules_speed",
@@ -53,41 +53,41 @@
       "id": "signs_markings",
       "title": "Signs, Signals & Markings",
       "shortTitle": "Signs",
-      "source": "Ch. 5: Signals & Signs",
+      "source": "Ch. 5: Signals, Signs and Pavement Markings; Ch. 4 (railroad crossings)",
       "summary": "Sign shapes and colors, traffic lights, flashing beacons, and pavement markings."
     },
     {
       "id": "sharing_road",
       "title": "Sharing the Road & Work Zones",
       "shortTitle": "Sharing Road",
-      "source": "Ch. 4 & 6: Sharing Road",
+      "source": "Ch. 4: Your Driving; Ch. 6: Sharing the Road",
       "summary": "School bus stop law, Move Over law, pedestrians, cyclists, trucks, and work zones."
     },
     {
       "id": "emergencies_weather",
       "title": "Emergencies & Night Driving",
       "shortTitle": "Emergencies",
-      "source": "Ch. 4 & 5: Hazards",
+      "source": "Ch. 4: Your Driving (Hazardous Driving, Emergencies)",
       "summary": "Skids, hydroplaning, brake/tire failures, rail crossings, and headlight rules."
     },
     {
       "id": "vehicle_dmv",
       "title": "Equipment, Insurance & DMV",
       "shortTitle": "Equipment",
-      "source": "Ch. 4 & 7: Equipment/DMV",
+      "source": "Ch. 1: Your License; Ch. 4: Your Driving; Ch. 7: How DMV Serves You",
       "summary": "Seatbelts, child restraints, tire tread, inspections, insurance limits, and DMV rules."
     }
   ],
   "keyFacts": [
-    "BAC (Ch. 2, pp. 31–33): 0.08 adults · 0.04 commercial vehicles · any alcohol or drugs under 21",
-    "Speed limits (Ch. 4, pp. 47, 53, 63): 25 unpaved · 35 city · 45 school bus · 55 rural · up to 70 interstate",
-    "DMV points (Ch. 3, p. 34): 12 points in 3 years can suspend · 5 points for passing a stopped school bus",
-    "Headlights (Ch. 4, pp. 65, 71, 73): high 200 ft / low 75 ft · sunset to sunrise, visibility 400 ft or less, and with wipers",
-    "Passing & spacing (Ch. 4, pp. 53–55): 2-second rule · 500 ft clear view on curves/hills · pass at least 2 ft to the left"
+    "BAC (Ch. 2, pp. 31–33): DWI at 0.08 or more (0.04 in a commercial vehicle) or when appreciably impaired at any level · under 21: no alcohol or drugs at all",
+    "Speed limits (Ch. 4, pp. 47, 53, 63): unless posted, 25 on unpaved or unmarked roads, 35 on paved and marked city streets, 55 on paved and marked roads outside towns · interstates up to 70 · school bus maximum 45, activity bus maximum 55",
+    "DMV points (Ch. 3, pp. 34–35): 12 points in 3 years, or 8 points in 3 years after a reinstatement, can lead to suspension · passing a stopped school bus: 5 points (8 in a commercial vehicle)",
+    "Headlights (Ch. 4, pp. 65, 71, 73): required sunset to sunrise, when visibility is 400 ft or less, and when using wipers due to bad weather · high beams should show a person at 200 ft, low beams at 75 ft",
+    "Passing & spacing (Ch. 4, pp. 53–55, 72, 90): 2-second rule, at least double in rain · 500 ft clear view to pass on curves and hills, where passing is otherwise allowed · pass at least 2 ft to the left · pass a bicyclist only with abundant clearance and no oncoming traffic; changing lanes is safest"
   ],
   "signs": {
     "STOP_OCTAGON": {
-      "meaning": "Come to a complete stop before entering the crosswalk or intersection (Ch. 5, p. 83).",
+      "meaning": "Come to a complete stop at the marked stop line; if there's none, before the marked crosswalk; if neither, before entering the intersection where you can see cross traffic. Go only when it's safe (Ch. 5, p. 83).",
       "shortMeaning": "Stop completely"
     },
     "YIELD_TRIANGLE": {
@@ -107,7 +107,7 @@
       "shortMeaning": "Railroad crossing ahead"
     },
     "RAILROAD_CROSSBUCK": {
-      "meaning": "Located at the tracks; yield to any approaching train even without gates or lights (Ch. 4, p. 61; Ch. 5, pp. 84, 86).",
+      "meaning": "Located at the tracks; yield to any approaching train even without gates or lights (Ch. 4, p. 61; Ch. 5, p. 84).",
       "shortMeaning": "Railroad crossing here — yield to trains"
     },
     "WORK_ZONE_ORANGE": {
@@ -115,19 +115,19 @@
       "shortMeaning": "Construction or work zone"
     },
     "WARNING_CURVE": {
-      "meaning": "Warns of a curve ahead so drivers adjust speed safely before entering (Ch. 5, p. 87).",
-      "shortMeaning": "Curve ahead"
+      "meaning": "Curve to the right ahead; slow down before you enter it so you won't need to brake in the curve. A sharp right-angle arrow would instead warn of a right turn (Ch. 5, p. 87; Ch. 4, p. 53).",
+      "shortMeaning": "Curve to the right ahead"
     },
     "WARNING_MERGE": {
       "meaning": "Traffic is merging ahead; adjust speed and lane position to allow safe merging (Ch. 5, pp. 84, 87).",
       "shortMeaning": "Merging traffic ahead"
     },
     "WARNING_SLIPPERY": {
-      "meaning": "Roadway becomes slippery when wet; slow down and avoid sudden braking (Ch. 5, pp. 84, 87).",
+      "meaning": "The road is slippery when wet; slow down when it's wet (Ch. 5, pp. 84, 87; wet roads: Ch. 4, p. 72).",
       "shortMeaning": "Slippery when wet"
     },
     "WARNING_TWO_WAY": {
-      "meaning": "Divided highway is ending; traffic moves in both directions ahead (Ch. 5, pp. 84, 87).",
+      "meaning": "Two-way traffic ahead: the road carries traffic in both directions, so keep right and expect oncoming vehicles (Ch. 5, pp. 84, 87).",
       "shortMeaning": "Two-way traffic ahead"
     },
     "DO_NOT_ENTER": {
@@ -135,7 +135,7 @@
       "shortMeaning": "Do not enter"
     },
     "REGULATORY_RECTANGLE": {
-      "meaning": "States traffic laws such as speed limits, turn rules, and parking rules (Ch. 5, pp. 83, 86).",
+      "meaning": "Regulatory signs, usually white rectangles with black or red lettering, state traffic laws such as speed limits, turn rules, and parking rules (Ch. 5, pp. 83, 86).",
       "shortMeaning": "A traffic law, such as a speed limit"
     },
     "GUIDE_GREEN": {
@@ -188,17 +188,17 @@
       "source": "Ch. 1 — Supervising Driver Rules (pp. 12–13)",
       "flashcard": {
         "front": "Who may be the supervising driver for a Level 1 permit holder?",
-        "back": "A parent, grandparent, guardian, or parent-approved responsible person who has been licensed at least 5 years."
+        "back": "A parent, grandparent, guardian, or responsible person approved by the parent or guardian, who holds a valid license and has been licensed at least 5 years."
       },
       "question": "Who may serve as the supervising driver for a Level 1 Limited Learner Permit holder in North Carolina?",
       "options": [
-        "A parent, grandparent, guardian, or approved adult licensed at least 5 years",
+        "A parent, grandparent, guardian, or approved adult with a valid license held at least 5 years",
         "Any adult who has held a valid driver license for at least 2 years",
         "A parent or guardian only, who has been licensed for at least 3 years",
         "Any licensed driver age 21 or older, seated anywhere in the vehicle with you"
       ],
       "answer": 0,
-      "explanation": "A supervising driver must be a parent, grandparent, guardian, or responsible person approved by the parent/guardian who has been licensed for at least 5 years and sits beside the permit holder. Only the driver and supervising driver are allowed in the front seat (p. 12)."
+      "explanation": "A supervising driver must be a parent, grandparent, guardian, or responsible person approved by the parent or guardian who holds a valid driver license, has been licensed for at least 5 years, and sits beside the permit holder. Only the driver and supervising driver are allowed in the front seat (p. 12)."
     },
     {
       "id": "lic_03",
@@ -226,7 +226,7 @@
         "front": "Level 1 → Level 2: how long must the permit be held, and how many logged hours?",
         "back": "Hold it at least 9 months and log at least 60 hours, including 10 at night."
       },
-      "question": "To advance from a Level 1 permit to a Level 2 Limited Provisional License, how long must the permit be held and how many driving hours must be logged?",
+      "question": "What are the minimum permit-holding period and logged driving hours needed to advance from a Level 1 permit to a Level 2 Limited Provisional License?",
       "options": [
         "6 months and 40 hours (5 at night)",
         "9 months and 50 hours (15 at night)",
@@ -234,7 +234,7 @@
         "12 months and 60 hours (10 at night)"
       ],
       "answer": 2,
-      "explanation": "You must be at least 16, hold the Level 1 permit for at least 9 months, log 60 hours of driving (including 10 hours at night), and have no moving, seat belt, or cell phone infractions in the preceding 6 months."
+      "explanation": "You must be at least 16, hold the Level 1 permit for at least 9 months, log at least 60 hours of driving (including 10 at night), and have no convictions of moving violations, seat belt, or cell phone infractions in the preceding 6 months."
     },
     {
       "id": "lic_05",
@@ -242,14 +242,14 @@
       "source": "Ch. 1 — Level 2 Passenger Rules (p. 13)",
       "flashcard": {
         "front": "Level 2 unsupervised: how many non-household passengers under 21?",
-        "back": "One — plus one more under-21 student when driving directly to/from school."
+        "back": "One. A second is allowed if that passenger is a student being driven directly to or from school. Under-21 household members can't ride along when a non-household under-21 passenger is present."
       },
-      "question": "When driving unsupervised with a Level 2 Limited Provisional License, what is the passenger rule for riders under age 21?",
+      "question": "When driving unsupervised with a Level 2 Limited Provisional License, how many non-household passengers under 21 may ride with you?",
       "options": [
-        "Two non-household passengers under 21 on any trip, plus any household members",
-        "One non-household passenger under 21, plus one under-21 student going to/from school",
-        "No passengers under 21 at all, unless a parent or guardian is also in the vehicle",
-        "One passenger under 21 of any kind"
+        "Two, on any trip",
+        "One, plus a student being driven directly to/from school",
+        "None, unless a parent or guardian is also in the car",
+        "One, plus any number of under-21 household members riding along"
       ],
       "answer": 1,
       "explanation": "Unsupervised Level 2 drivers are limited to one under-21 non-household passenger (plus one under-21 student transported directly to/from school). Household members under 21 have no limit if all passengers are household members, but cannot ride unsupervised when non-household under-21 passengers are present."
@@ -260,12 +260,12 @@
       "source": "Ch. 1 — Level 2 Unsupervised Hours (p. 13)",
       "flashcard": {
         "front": "When may a Level 2 holder drive without supervision?",
-        "back": "5 a.m.–9 p.m., or anytime driving directly to/from work or volunteer fire, rescue, or EMS service."
+        "back": "5 a.m.–9 p.m., or anytime driving directly to/from work or a volunteer fire, rescue, or EMS service you're a member of."
       },
       "question": "When is a Level 2 Limited Provisional License holder allowed to drive without a supervising driver?",
       "options": [
-        "5 a.m. to 9 p.m., or anytime directly to/from work or volunteer fire/rescue/EMS",
-        "5 a.m. to 10 p.m., or anytime directly to/from school or a school-sponsored event",
+        "5 a.m. to 9 p.m., or anytime directly to/from work or volunteer fire/rescue/EMS (as a member)",
+        "5 a.m. to 10 p.m., or anytime directly to/from school, sports practice, or a school-sponsored event",
         "6 a.m. to 9 p.m., or anytime directly to/from work",
         "6 a.m. to midnight, with no exceptions"
       ],
@@ -313,10 +313,10 @@
       "category": "licensing_gdl",
       "source": "Ch. 1 — New NC Residents (p. 25)",
       "flashcard": {
-        "front": "A new NC resident must get an NC license or permit within how many days?",
+        "front": "A new NC resident with a regular out-of-state license must get an NC license or permit within how many days?",
         "back": "60 days (30 days for a commercial license)."
       },
-      "question": "When establishing residence in North Carolina, a new resident must obtain an NC driver license or learner permit within:",
+      "question": "A new resident with a regular (noncommercial) out-of-state license must obtain an NC driver license or learner permit within:",
       "options": [
         "30 days",
         "60 days",
@@ -332,17 +332,17 @@
       "source": "Ch. 1 & 4 — Cell Phone & Texting Rules (pp. 12–14, 41)",
       "flashcard": {
         "front": "When may a driver under 18 (Level 1, 2, or 3) use a cell phone while driving?",
-        "back": "Only to communicate about an emergency — e.g., emergency services, a parent, legal guardian, or spouse."
+        "back": "Only to call about an emergency: emergency responders, a hospital or clinic, ambulance, fire, police, or a parent, legal guardian, or spouse."
       },
       "question": "What is North Carolina's rule on cell phone use for drivers under age 18 holding a Level 1, 2, or 3 permit or license?",
       "options": [
-        "Only to communicate about an emergency (e.g., 911, a parent, guardian, or spouse)",
+        "Only for emergency calls to listed contacts (e.g., 911 or a parent)",
         "Hands-free calls are allowed at any time; handheld calls and texting are not allowed",
         "Calls are allowed while stopped at a red light",
         "Calls are allowed only with a supervising driver present"
       ],
       "answer": 0,
-      "explanation": "Drivers under 18 with a Level 1 permit or Level 2/3 provisional license may not use a cell phone while operating a vehicle except to communicate regarding an emergency situation with emergency services or a parent, legal guardian, or spouse. Additionally, texting or emailing while driving is illegal for all drivers (Ch. 4, p. 41)."
+      "explanation": "Drivers under 18 with a Level 1 permit or Level 2/3 provisional license may not use a cell phone while driving, except to call about an emergency to an emergency response operator; a hospital, physician's office, or health clinic; an ambulance service; a fire department; a law enforcement agency; or a parent, legal guardian, or spouse. Texting or emailing while driving is illegal for all drivers (Ch. 4, p. 41)."
     },
     {
       "id": "lic_11",
@@ -379,24 +379,6 @@
       ],
       "answer": 2,
       "explanation": "With a Level 1 permit, no one except the driver and the supervising driver is allowed in the front seat, and all passengers must be restrained by a seat belt or child safety seat."
-    },
-    {
-      "id": "lic_13",
-      "category": "licensing_gdl",
-      "source": "Ch. 1 — Limited Learner Permit (p. 12)",
-      "flashcard": {
-        "front": "After 6 months with a Level 1 permit, when may you drive?",
-        "back": "Any time, as long as your supervising driver is with you."
-      },
-      "question": "Six months after your Level 1 permit is issued, when may you drive?",
-      "options": [
-        "Any time, alone",
-        "Any time, with your supervising driver",
-        "Only 5 a.m.–9 p.m., alone",
-        "Only 5 a.m.–midnight, with a supervising driver"
-      ],
-      "answer": 1,
-      "explanation": "During the first six months a Level 1 permit allows driving only from 5 a.m. to 9 p.m. with your supervising driver. Six months after issuance you may drive at any time — still with a supervising driver."
     },
     {
       "id": "lic_14",
@@ -440,13 +422,13 @@
       "source": "Ch. 1 — Level Three Full Provisional License (p. 13)",
       "flashcard": {
         "front": "Which Level 1 and 2 restrictions no longer apply at Level 3?",
-        "back": "The limits on driving times, supervision, and passengers (the under-18 cell phone ban still applies)."
+        "back": "The limits on driving times, supervision, and passengers. Drivers under 18 still can't use a phone while driving, except for emergency calls to the listed contacts."
       },
       "question": "Which restriction still applies to a Level 3 Full Provisional License holder who is under 18?",
       "options": [
         "No driving after 9 p.m.",
         "Only one under-21 passenger",
-        "No cell phone use while driving",
+        "No phone use except emergency calls",
         "A supervising driver must be present"
       ],
       "answer": 2,
@@ -489,27 +471,9 @@
       "explanation": "Class C covers any noncommercial single vehicle with a GVWR under 26,001 pounds. Most drivers need only a Regular Class C license for personal automobiles and small trucks."
     },
     {
-      "id": "lic_19",
-      "category": "licensing_gdl",
-      "source": "Ch. 1 — Driver License and ID Card (p. 26)",
-      "flashcard": {
-        "front": "How can you tell a driver is under 18 from their NC license?",
-        "back": "It's vertical, with red and yellow color bars marking the 18th and 21st birthdays."
-      },
-      "question": "A North Carolina license issued to someone under 18 is:",
-      "options": [
-        "Horizontal, with a red border",
-        "Vertical, with a single blue date bar",
-        "Horizontal, stamped PROVISIONAL",
-        "Vertical, with red and yellow date bars"
-      ],
-      "answer": 3,
-      "explanation": "DMV issues vertical licenses/ID cards to applicants under 21. Under-18 cards have two color bars — red and yellow — next to the photo showing the 18th and 21st birthdays; under-21 cards have one red bar for the 21st birthday."
-    },
-    {
       "id": "lic_20",
       "category": "licensing_gdl",
-      "source": "Ch. 1 — Duration and Renewal (p. 28)",
+      "source": "Ch. 1 — Duration and Renewal (pp. 26, 28)",
       "flashcard": {
         "front": "How long is a license valid if issued at age 18–65?",
         "back": "8 years (5 years if issued at 66 or older)."
@@ -523,24 +487,6 @@
       ],
       "answer": 2,
       "explanation": "Licenses expire on your birthday. If issued between ages 18 and 65 the license lasts 8 years; if issued at 66 or older it lasts 5 years. A license may be renewed up to 180 days before it expires."
-    },
-    {
-      "id": "lic_21",
-      "category": "licensing_gdl",
-      "source": "Ch. 1 — Driver License and ID Card (p. 25)",
-      "flashcard": {
-        "front": "After testing at a DMV office, what do you drive on until your card arrives?",
-        "back": "A temporary driving certificate valid for 60 days."
-      },
-      "question": "Licenses are mailed from a central location. After testing, how long is your temporary driving certificate valid?",
-      "options": [
-        "30 days",
-        "60 days",
-        "10 days",
-        "90 days"
-      ],
-      "answer": 1,
-      "explanation": "North Carolina issues licenses from a central location. Customers who test and are photographed at a local office receive a temporary driving certificate valid for 60 days; the new license arrives by mail within 60 days."
     },
     {
       "id": "lic_22",
@@ -566,9 +512,9 @@
       "source": "Ch. 1 — Liability Insurance Requirement (p. 23)",
       "flashcard": {
         "front": "Who must show printed proof of liability insurance to get a license?",
-        "back": "Original-license applicants (including out-of-state transfers), restorations, and Limited Driving Privilege holders."
+        "back": "Original-license applicants (including out-of-state transfers), restorations, and Limited Driving Privilege holders, with a narrow exemption (DL-123A)."
       },
-      "question": "When must you show printed proof of liability insurance at the driver license office?",
+      "question": "When must most applicants show printed proof of liability insurance at the driver license office?",
       "options": [
         "At every license renewal, in person or online",
         "Only when buying a new car",
@@ -576,7 +522,7 @@
         "When applying for an original license"
       ],
       "answer": 3,
-      "explanation": "Printed proof of liability insurance (a phone image isn't accepted) is required when applying for an original license, including out-of-state transfers; when a license is restored after suspension or revocation; or with a court-awarded Limited Driving Privilege. Form DL-123 is valid for 30 days."
+      "explanation": "Printed proof of liability insurance (a phone image isn't accepted) is required when applying for an original license, including out-of-state transfers; when a license is restored after suspension or revocation; or with a court-awarded Limited Driving Privilege. Form DL-123 is valid for 30 days. Applicants who don't own a currently registered vehicle and don't drive others' non-fleet private passenger vehicles can sign an exemption (DL-123A), which restricts them to 'Fleet Vehicles Only.'"
     },
     {
       "id": "lic_24",
@@ -588,9 +534,9 @@
       },
       "question": "A learner permit holder age 18 or older must drive accompanied by:",
       "options": [
-        "Any adult riding anywhere in the vehicle",
+        "Any licensed adult riding anywhere in the vehicle with them",
         "A parent or guardian only",
-        "A licensed driver seated beside them",
+        "A person licensed for that vehicle, seated beside them",
         "A certified driving instructor"
       ],
       "answer": 2,
@@ -615,22 +561,58 @@
       "explanation": "A motorcycle learner permit authorizes operating a motorcycle without passengers. It is valid for 12 months and may be renewed once for six months."
     },
     {
+      "id": "lic_26",
+      "category": "licensing_gdl",
+      "source": "Ch. 1 — Liability Insurance Requirement (p. 23)",
+      "flashcard": {
+        "front": "No registered vehicle, and you don't drive anyone else's non-fleet private passenger vehicle: what insurance exemption can you sign?",
+        "back": "Form DL-123A; the license is then restricted to 'Fleet Vehicles Only.'"
+      },
+      "question": "An original-license applicant who doesn't own a registered vehicle signs the DL-123A exemption instead of showing insurance. Their license is:",
+      "options": [
+        "Restricted to fleet vehicles only",
+        "Valid for only 30 days",
+        "Not valid on interstates",
+        "Valid only with a supervising driver"
+      ],
+      "answer": 0,
+      "explanation": "Applicants who don't own a currently registered vehicle and don't drive others' non-fleet private passenger vehicles can sign a certification of exemption (DL-123A). The license is then restricted to 'Fleet Vehicles Only.'"
+    },
+    {
+      "id": "lic_27",
+      "category": "licensing_gdl",
+      "source": "Ch. 1 — Level 2 Passenger Rules (p. 13)",
+      "flashcard": {
+        "front": "Level 2, unsupervised, with a non-household under-21 passenger: can an under-21 sibling who lives with you ride too?",
+        "back": "No. Under-21 household members may not ride when an under-21 non-household member is in the car."
+      },
+      "question": "A Level 2 driver is driving unsupervised with a non-household passenger under 21. May the driver's 17-year-old brother, who lives in the same household, ride along too?",
+      "options": [
+        "Yes — household members never count toward any passenger limit",
+        "No, not while that non-household passenger is in the car",
+        "Yes, if the brother is a student going to school",
+        "Yes, as long as everyone wears a seat belt"
+      ],
+      "answer": 1,
+      "explanation": "When driving unsupervised at Level 2, under-21 household members may not be in the vehicle when under-21 non-household members are. There's no under-21 limit if all passengers are household members."
+    },
+    {
       "id": "dwi_01",
       "category": "alcohol_dwi",
       "source": "Ch. 2 — Legal Alcohol Limits (p. 31)",
       "flashcard": {
-        "front": "BAC that proves DWI for an adult in a regular vehicle?",
-        "back": "0.08 or more — or any level if appreciably impaired by alcohol and/or drugs."
+        "front": "Two ways DWI can be proved for an adult in a regular vehicle?",
+        "back": "A BAC of 0.08 or more, or appreciable impairment by alcohol and/or drugs at any level."
       },
-      "question": "A driver age 21 or older in a non-commercial vehicle can be convicted of DWI with a BAC of:",
+      "question": "Which option correctly states both ways the handbook says DWI can be proved for an adult in a non-commercial vehicle?",
       "options": [
-        "0.08 or more, or at any level if appreciably impaired",
-        "0.10 or more, or 0.08 if the driver is also speeding",
-        "0.08 or more only — never below that",
-        "0.05 or more, or at any level if impaired"
+        "A BAC of 0.08 or more, or appreciable impairment at any level",
+        "The BAC must reach 0.10 and the driver must also be speeding",
+        "A BAC of 0.08 or more only — impairment below that never counts",
+        "A BAC of 0.05 or more, but only if a crash also occurred"
       ],
       "answer": 0,
-      "explanation": "Driving with a BAC of 0.08 or more is illegal, and a driver can also be convicted at lower levels if appreciably impaired by alcohol, drugs, or both (the chance of causing a crash starts rising measurably at 0.05)."
+      "explanation": "DWI can be proved by a BAC of 0.08 or more (0.04 in a commercial motor vehicle), or by showing the driver was appreciably impaired by alcohol, drugs, or both at any BAC. The chance of causing a crash starts rising measurably at 0.05."
     },
     {
       "id": "dwi_02",
@@ -640,7 +622,7 @@
         "front": "Penalty for a driver under 21 convicted of driving with any alcohol or drugs in their body?",
         "back": "1-year license revocation."
       },
-      "question": "Under North Carolina law, what happens if a person under age 21 operates a motor vehicle with ANY amount of alcohol or drugs in their body?",
+      "question": "Under North Carolina law, what happens if a person under age 21 is convicted of driving with ANY amount of alcohol or drugs in their body?",
       "options": [
         "A 30-day license revocation",
         "A 6-month license revocation",
@@ -648,7 +630,7 @@
         "A 1-year license revocation"
       ],
       "answer": 3,
-      "explanation": "Driving under age 21 with any amount of alcohol or drugs in your body triggers a 1-year license revocation (p. 33), and license restoration carries a 0.00 alcohol restriction (p. 32)."
+      "explanation": "A driver under 21 convicted of driving with any amount of alcohol or drugs in their body has their license revoked for 1 year (p. 33), and restoration carries a 0.00 alcohol restriction (p. 32)."
     },
     {
       "id": "dwi_03",
@@ -658,7 +640,7 @@
         "front": "DWI BAC threshold in a commercial motor vehicle?",
         "back": "0.04 or more."
       },
-      "question": "What Blood Alcohol Concentration (BAC) triggers DWI revocation for someone driving a Commercial Motor Vehicle (CMV) in North Carolina?",
+      "question": "What is the lowest BAC that triggers DWI revocation for someone driving a Commercial Motor Vehicle (CMV)?",
       "options": [
         "0.02 or more",
         "0.06 or more",
@@ -720,7 +702,7 @@
         "1 year"
       ],
       "answer": 3,
-      "explanation": "A 1st DWI conviction brings a 1-year revocation; a 2nd within 3 years brings 4 years; a 3rd (with one prior within 5 years) brings permanent revocation; and a 4th within 7 years is a felony with permanent revocation."
+      "explanation": "A 1st DWI conviction brings a 1-year revocation; a 2nd within 3 years brings 4 years; a 3rd brings permanent revocation if at least one prior was within 5 years; and a 4th brings permanent revocation, and is a felony if the three priors were within 7 years."
     },
     {
       "id": "dwi_07",
@@ -738,7 +720,7 @@
         "Eating a large meal"
       ],
       "answer": 2,
-      "explanation": ": 'The only thing that sobers up a drinker is time. Coffee, a big meal or cold showers will not work.'"
+      "explanation": "The only thing that sobers up a drinker is time. Coffee, a big meal, or a cold shower won't work."
     },
     {
       "id": "dwi_08",
@@ -764,7 +746,7 @@
       "source": "Ch. 2 — Open Container Law (p. 31)",
       "flashcard": {
         "front": "Alcohol container rules: passenger car vs. commercial motor vehicle (CMV)?",
-        "back": "Car: no open containers in the passenger area. CMV: no alcohol at all (open or closed) in the passenger area."
+        "back": "Car: no open containers of alcohol, including in the passenger area. CMV: no alcohol at all, open or closed, in the passenger area."
       },
       "question": "Which alcohol container rule is correct under North Carolina DWI laws?",
       "options": [
@@ -784,7 +766,7 @@
         "front": "When is an ignition interlock required after a DWI conviction?",
         "back": "If the BAC was 0.15 or more, or there's another DWI conviction within the past 7 years."
       },
-      "question": "An ignition interlock device is required for license restoration after an NC DWI conviction if:",
+      "question": "Which option states both the BAC threshold and the full prior-conviction lookback period that require an ignition interlock for license restoration after a DWI?",
       "options": [
         "BAC of 0.10 or more, or another DWI conviction within 5 years",
         "Any DWI conviction, regardless of BAC",
@@ -792,7 +774,7 @@
         "BAC of 0.15 or more, or another DWI conviction within 7 years"
       ],
       "answer": 3,
-      "explanation": "An ignition interlock system is required for restoration after a DWI conviction with a BAC of 0.15 or more, or when the person has another conviction within 7 years. Restoration carries a 0.04 restriction on a 1st DWI and 0.00 on 2nd or subsequent convictions."
+      "explanation": "An ignition interlock system is required for restoration after a DWI conviction with a BAC of 0.15 or more, or when the person has another conviction within 7 years. Restoration carries a 0.04 restriction after a first ordinary DWI, and 0.00 after a 2nd or later conviction, a DWI in a commercial vehicle, an under-21 alcohol/drug offense, or felony death by vehicle."
     },
     {
       "id": "dwi_11",
@@ -817,10 +799,10 @@
       "category": "alcohol_dwi",
       "source": "Ch. 2 — Driving While Impaired (p. 31)",
       "flashcard": {
-        "front": "If a chemical test shows BAC of 0.08 or more, what happens to your license immediately?",
+        "front": "After a DWI charge, a chemical test shows 0.08 or more. What happens to your license?",
         "back": "It is revoked immediately for at least 30 days."
       },
-      "question": "If your chemical test shows a BAC of 0.08 or more, your license is:",
+      "question": "After a DWI charge, your chemical test shows a BAC of 0.08 or more. Your license is:",
       "options": [
         "Kept valid until a court convicts you of DWI",
         "Revoked immediately for at least 30 days",
@@ -925,10 +907,10 @@
       "category": "alcohol_dwi",
       "source": "Ch. 2 — Blood Alcohol Concentration Restrictions (p. 32)",
       "flashcard": {
-        "front": "After a first DWI, what BAC restriction applies when your license is restored?",
-        "back": "0.04 (0.00 for a second or later restoration)."
+        "front": "First restoration after an ordinary adult DWI: what BAC restriction applies?",
+        "back": "0.04. It's 0.00 on a second or later restoration, or after DWI in a commercial vehicle, an under-21 alcohol/drug offense, or felony death by vehicle."
       },
-      "question": "When a license is restored for the first time after a DWI, the alcohol concentration restriction is:",
+      "question": "An adult's license is restored for the first time after an ordinary DWI conviction (not in a commercial vehicle). The alcohol concentration restriction is:",
       "options": [
         "0.00",
         "0.02",
@@ -943,10 +925,10 @@
       "category": "alcohol_dwi",
       "source": "Ch. 2 — Alcohol and the Young Driver (p. 33)",
       "flashcard": {
-        "front": "Penalty for letting an underage person use your license to buy alcohol?",
+        "front": "Penalty on conviction for letting an underage person use your license to buy alcohol?",
         "back": "A one-year driver license revocation."
       },
-      "question": "If you let an underage person use your driver license to buy alcohol, your license is revoked for:",
+      "question": "If you're convicted of letting an underage person use your driver license to buy alcohol, your license is revoked for:",
       "options": [
         "30 days",
         "90 days",
@@ -954,7 +936,7 @@
         "Six months"
       ],
       "answer": 2,
-      "explanation": "The law requires a one-year revocation for underage people who buy or try to buy alcohol, help others do so, or use a fake or borrowed ID — and for anyone who lets their license be used by an underage buyer or gives alcohol to an underage person."
+      "explanation": "Upon conviction, the law requires a one-year revocation for underage people who buy or try to buy alcohol, help others do so, or use a fake or borrowed ID — and for anyone who lets their license be used by an underage buyer or gives alcohol to an underage person."
     },
     {
       "id": "dwi_20",
@@ -973,24 +955,6 @@
       ],
       "answer": 1,
       "explanation": "The legal age to purchase alcohol in North Carolina is 21. Any person who gives an alcoholic beverage to an underage person faces a one-year driver license revocation upon conviction."
-    },
-    {
-      "id": "dwi_21",
-      "category": "alcohol_dwi",
-      "source": "Ch. 4 — Alcohol (p. 42)",
-      "flashcard": {
-        "front": "Roughly what share of traffic fatalities involve alcohol?",
-        "back": "About 38 percent."
-      },
-      "question": "According to the handbook, about what percentage of all traffic fatalities involve alcohol?",
-      "options": [
-        "About 38 percent",
-        "About 10 percent",
-        "About 20 percent",
-        "About 60 percent"
-      ],
-      "answer": 0,
-      "explanation": "About 38 percent of all traffic fatalities involve alcohol. Alcohol is a depressant: it slows reactions, impairs judgment of speed and distance, gives false confidence, and makes you sleepy."
     },
     {
       "id": "dwi_22",
@@ -1015,10 +979,10 @@
       "category": "points_privileges",
       "source": "Ch. 3 — 12-Point Suspension Rule (p. 34)",
       "flashcard": {
-        "front": "How many points within 3 years can get a license suspended (first time)?",
-        "back": "12 points."
+        "front": "How many points within 3 years can get a license suspended the first time?",
+        "back": "12 points (after reinstatement from a suspension, 8 points within 3 years can bring a second one)."
       },
-      "question": "Accumulating how many DMV driver license points within a 3-year period can cause your North Carolina license to be suspended?",
+      "question": "For a driver whose license has never been suspended, what is the minimum number of DMV points within 3 years that can lead to a suspension?",
       "options": [
         "8 points",
         "10 points",
@@ -1031,9 +995,9 @@
     {
       "id": "pts_02",
       "category": "points_privileges",
-      "source": "Ch. 3 — 5-Point Violations (p. 34)",
+      "source": "Ch. 3 — 5-Point Violations (pp. 34–35)",
       "flashcard": {
-        "front": "Which two violations carry 5 DMV points?",
+        "front": "Which two violations carry 5 points on the regular (non-commercial) schedule?",
         "back": "Passing a stopped school bus, and aggressive driving."
       },
       "question": "Which offense carries 5 DMV points — the most on the point schedule for regular drivers?",
@@ -1049,12 +1013,12 @@
     {
       "id": "pts_03",
       "category": "points_privileges",
-      "source": "Ch. 3 — 4-Point Violations (p. 34)",
+      "source": "Ch. 3 — 4-Point Violations (pp. 34–35)",
       "flashcard": {
-        "front": "Points for reckless driving or following too closely?",
-        "back": "4 points."
+        "front": "Regular-schedule points for reckless driving or following too closely?",
+        "back": "4 points (5 in a commercial motor vehicle)."
       },
-      "question": "How many DMV points are assessed for reckless driving, following too closely, illegal passing, or failing to yield to a pedestrian or bicyclist?",
+      "question": "On the regular (non-commercial) point schedule, how many points are assessed for reckless driving, following too closely, or illegal passing?",
       "options": [
         "4 points",
         "2 points",
@@ -1062,17 +1026,17 @@
         "5 points"
       ],
       "answer": 0,
-      "explanation": "Reckless driving, hit-and-run (property damage only), following too closely, driving on the wrong side of the road, illegal passing, and failing to yield right-of-way to a pedestrian, bicycle, motor scooter, or motorcycle each carry 4 points."
+      "explanation": "On the regular schedule, reckless driving, hit-and-run (property damage only), following too closely, driving on the wrong side of the road, illegal passing, failing to yield to a pedestrian under G.S. 20-158(b)(2)b, and failing to yield to a bicycle, motor scooter, or motorcycle each carry 4 points (p. 34). In a commercial motor vehicle they carry 5 (p. 35)."
     },
     {
       "id": "pts_04",
       "category": "points_privileges",
       "source": "Ch. 3 — 3-Point Violations (pp. 34–35)",
       "flashcard": {
-        "front": "Points for running a stop sign or red light?",
-        "back": "3 points."
+        "front": "Regular-schedule points for running a stop sign or red light?",
+        "back": "3 points (4 in a commercial motor vehicle)."
       },
-      "question": "Running a stop sign, running a red light, or speeding in a school zone each add how many points to your NC DMV driving record?",
+      "question": "On the regular (non-commercial) point schedule, running a stop sign, running a red light, or speeding above a posted school-zone limit each add how many points?",
       "options": [
         "2 points",
         "4 points",
@@ -1080,17 +1044,17 @@
         "3 points"
       ],
       "answer": 3,
-      "explanation": "Running a stop sign or red light, speeding in excess of 55 mph, speeding in a school zone (p. 35), failing to yield right-of-way, failing to stop for a siren, driving through a safety zone, driving without liability insurance, driving without a license/expired >1 year, and failing to report an accident each carry 3 points."
+      "explanation": "On the regular schedule, running a stop sign or red light, speeding over 55 mph, speeding above the posted school zone limit, failing to yield right-of-way, failing to stop for a siren, driving through a safety zone, no liability insurance, no license or a license expired more than one year, and failing to report a crash where a report is required each carry 3 points. In a commercial motor vehicle they carry 4."
     },
     {
       "id": "pts_05",
       "category": "points_privileges",
       "source": "Ch. 3 — Driver Improvement Clinic (p. 34)",
       "flashcard": {
-        "front": "Completing a Driver Improvement Clinic (assigned at 7 points) does what?",
-        "back": "Removes 3 points from your driving record (clinic fee $83.50)."
+        "front": "What does satisfactorily completing a Driver Improvement Clinic do?",
+        "back": "Removes 3 points from your record. (You may be assigned to one at 7 points; fee $83.50.)"
       },
-      "question": "If you complete a Driver Improvement Clinic after reaching 7 points, what happens?",
+      "question": "If you're assigned to a Driver Improvement Clinic at 7 points, what happens when you satisfactorily complete it?",
       "options": [
         "All points are removed from your record",
         "5 points are removed from your record",
@@ -1108,7 +1072,7 @@
         "front": "After reinstatement, how many points within 3 years can cause a second suspension?",
         "back": "8 points."
       },
-      "question": "Once a driver's license has been reinstated after a prior suspension, accumulating how many points within a 3-year period can cause another suspension?",
+      "question": "Once a license has been reinstated after a prior suspension, what is the minimum number of points within 3 years that can cause another suspension?",
       "options": [
         "6 points",
         "8 points",
@@ -1170,15 +1134,15 @@
         "Driving through a safety zone"
       ],
       "answer": 2,
-      "explanation": "Littering involving a motor vehicle (G.S. 14-399) carries 1 point, while child restraint / seat belt violations and all other moving violations carry 2 points."
+      "explanation": "Littering involving a motor vehicle (G.S. 14-399) carries 1 point, while failing to properly restrain a child in a restraint or seat belt, and all other moving violations, carry 2 points."
     },
     {
       "id": "pts_10",
       "category": "points_privileges",
       "source": "Ch. 3 — Point Suspension Durations (p. 34)",
       "flashcard": {
-        "front": "Point-suspension lengths: 1st, 2nd, 3rd?",
-        "back": "60 days, 6 months, 12 months."
+        "front": "Possible point-suspension lengths: 1st, 2nd, 3rd?",
+        "back": "The license may be suspended for 60 days, 6 months, and 12 months."
       },
       "question": "How long can a 1st, 2nd, and 3rd point suspension last?",
       "options": [
@@ -1196,7 +1160,7 @@
       "source": "Ch. 3 — Points (p. 36)",
       "flashcard": {
         "front": "Which offense carries NO license points: illegal parking or following too closely?",
-        "back": "Illegal parking (no points). Following too closely is 4 points."
+        "back": "Illegal parking (no points). Following too closely is 4 points (5 in a commercial vehicle)."
       },
       "question": "Which conviction carries no driver license points?",
       "options": [
@@ -1263,24 +1227,6 @@
       "explanation": "If your privilege is revoked you may request a hearing in your judicial district. If the hearing gives no relief, you may appeal the DMV's decision within 30 days to the Superior Court of your county."
     },
     {
-      "id": "pts_15",
-      "category": "points_privileges",
-      "source": "Ch. 3 — Suspensions (p. 37)",
-      "flashcard": {
-        "front": "Revocation for willfully refusing a blood or breath alcohol test (offense table)?",
-        "back": "1 year."
-      },
-      "question": "According to the revocation table, willfully refusing a blood or breath alcohol test results in a revocation of:",
-      "options": [
-        "1 year",
-        "30 days",
-        "6 months",
-        "2 years"
-      ],
-      "answer": 0,
-      "explanation": "The revocation table lists 1 year for willful refusal to submit to a blood or breath alcohol test, manslaughter, death by vehicle, assault with a motor vehicle, failing to stop and give aid, and two reckless driving charges within 12 months."
-    },
-    {
       "id": "pts_16",
       "category": "points_privileges",
       "source": "Ch. 3 — Suspensions (p. 37)",
@@ -1296,7 +1242,7 @@
         "3 years"
       ],
       "answer": 3,
-      "explanation": "Prearranged racing — or watching, betting on, or loaning a car for it — brings a 3-year revocation. An officer will seize the vehicle, and on conviction the court may order it sold at public auction."
+      "explanation": "Prearranged racing — or watching, betting on, or loaning a car for it — brings a 3-year revocation. An officer will seize a vehicle that was loaned for or operated in prearranged racing, and on conviction the court may order it sold at public auction."
     },
     {
       "id": "pts_17",
@@ -1324,7 +1270,7 @@
         "front": "Under 18: suspension for a 2nd moving violation within 12 months?",
         "back": "30 days (90 days for a 3rd, 6 months for a 4th)."
       },
-      "question": "A provisional licensee (under 18) convicted of a second moving violation within 12 months faces a suspension of:",
+      "question": "A provisional licensee (under 18) convicted of a second moving violation within 12 months may have their license suspended for:",
       "options": [
         "60 days",
         "30 days",
@@ -1332,25 +1278,7 @@
         "6 months"
       ],
       "answer": 1,
-      "explanation": "For drivers under 18: a 2nd moving violation within 12 months brings a 30-day suspension, a 3rd brings 90 days, and a 4th brings six months."
-    },
-    {
-      "id": "pts_19",
-      "category": "points_privileges",
-      "source": "Ch. 3 — Driver License Restoration (p. 39)",
-      "flashcard": {
-        "front": "Restoration fee after a non-DWI suspension? After a DWI revocation?",
-        "back": "$83.50 (non-DWI); $167.25 (DWI)."
-      },
-      "question": "What restoration fee must be paid to clear a revocation resulting from a DWI conviction?",
-      "options": [
-        "$167.25",
-        "$83.50",
-        "$50.00",
-        "$250.00"
-      ],
-      "answer": 0,
-      "explanation": "A restoration fee of $83.50 is required before a suspension or revocation can be cleared ($167.25 when it results from a DWI). A $50 service fee also applies unless the license was surrendered before the effective date."
+      "explanation": "For provisional licensees under 18, the license may be suspended for 30 days after a 2nd moving violation within 12 months, 90 days after a 3rd, and six months after a 4th."
     },
     {
       "id": "pts_20",
@@ -1360,12 +1288,12 @@
         "front": "Can a traffic conviction in another state affect your NC license?",
         "back": "Yes — it can lead to suspension or revocation as if it happened in NC."
       },
-      "question": "How are traffic convictions from other states treated?",
+      "question": "How can traffic convictions from other states affect your NC license?",
       "options": [
         "They never affect a North Carolina license",
         "Only DWI convictions count",
         "Only if you lived in that state",
-        "As if they happened in North Carolina"
+        "They may count as if they happened in NC"
       ],
       "answer": 3,
       "explanation": "Convictions outside North Carolina may result in your license being suspended or revoked just as if the violations occurred in this state. The Division notifies you of the effective date by mail."
@@ -1376,27 +1304,45 @@
       "source": "Ch. 3 — Failure to Appear and/or to Pay a Fine (p. 38)",
       "flashcard": {
         "front": "What happens if you fail to appear in court or pay a traffic fine?",
-        "back": "Your license is revoked until the court reports the fine was paid or waived."
+        "back": "DMV notifies you of an effective date. Unless the citation or fine is resolved by then, the license is revoked until the court tells DMV it was paid or waived."
       },
-      "question": "If you fail to appear in court or pay a traffic fine, your license:",
+      "question": "You fail to appear in court or pay a traffic fine, and don't resolve it by the date in DMV's notice. Your license:",
       "options": [
         "Gets 2 points added to your driving record",
         "Is unaffected if the offense was minor",
-        "Is revoked until the fine is paid or waived",
-        "Is suspended for exactly 30 days"
+        "Is revoked until the court tells DMV the citation or fine was resolved",
+        "Is suspended for exactly 30 days, then restored automatically"
       ],
       "answer": 2,
       "explanation": "When DMV learns you failed to appear or pay, your license is revoked from the stated date unless the fine is paid or waived; the revocation stays until the court reports payment or waiver. You can ask the court to reduce or waive what you owe."
     },
     {
+      "id": "pts_22",
+      "category": "points_privileges",
+      "source": "Ch. 3 — Commercial Point Schedule (p. 35)",
+      "flashcard": {
+        "front": "Points for passing a stopped school bus in a commercial motor vehicle?",
+        "back": "8 points (5 in a regular vehicle)."
+      },
+      "question": "Passing a stopped school bus while driving a commercial motor vehicle carries how many points?",
+      "options": [
+        "5 points",
+        "8 points",
+        "6 points",
+        "12 points"
+      ],
+      "answer": 1,
+      "explanation": "On the commercial motor vehicle schedule, passing a stopped school bus carries 8 points, the most on that schedule. On the regular schedule it carries 5."
+    },
+    {
       "id": "rul_01",
       "category": "rules_speed",
-      "source": "Ch. 4 — Speed Limits (pp. 47, 53, 63)",
+      "source": "Ch. 4 — Speed Limits (pp. 53, 63)",
       "flashcard": {
-        "front": "Default speed limit inside NC cities and towns?",
+        "front": "Default speed limit on paved, marked roads inside NC cities and towns?",
         "back": "35 mph (25 mph on unpaved roads or roads with no pavement markings)."
       },
-      "question": "Unless posted otherwise, what is the speed limit inside cities and towns?",
+      "question": "Unless posted otherwise, what is the speed limit on paved roads with pavement markings inside cities and towns?",
       "options": [
         "25 mph",
         "35 mph",
@@ -1404,7 +1350,7 @@
         "45 mph"
       ],
       "answer": 1,
-      "explanation": "Unless posted otherwise, the limit inside cities and towns is 35 mph (25 mph on any unpaved roadway or roadway with no pavement markings, p. 63). School buses are limited to 45 mph and school activity buses to 55 mph (p. 47)."
+      "explanation": "Unless posted otherwise, the limit is 35 mph in cities and towns on paved roads with pavement markings, and 25 mph on any unpaved road or road with no pavement markings (pp. 53, 63)."
     },
     {
       "id": "rul_02",
@@ -1447,13 +1393,13 @@
       "category": "rules_speed",
       "source": "Ch. 4 — Intersections Without Signs or Signals (p. 57)",
       "flashcard": {
-        "front": "No signs or signals, two cars arrive together — who has the right-of-way?",
+        "front": "No signs or signals, two cars on crossing roads arrive together — who goes first?",
         "back": "The vehicle on the right."
       },
-      "question": "At an intersection WITHOUT traffic signs or signals, when two vehicles reach the intersection at the same time, which vehicle has the right-of-way?",
+      "question": "At an intersection without signs or signals, two vehicles on crossing roads arrive at the same time. Which has the right-of-way?",
       "options": [
         "The vehicle on the left",
-        "The vehicle going straight",
+        "The vehicle going faster",
         "The vehicle on the right",
         "The larger vehicle"
       ],
@@ -1465,15 +1411,15 @@
       "category": "rules_speed",
       "source": "Ch. 4 — Left Turns, Wide Medians & Driveways (p. 57)",
       "flashcard": {
-        "front": "Facing vehicles, one turning left — who has the right-of-way?",
-        "back": "The vehicle going straight; the left-turner must yield."
+        "front": "No signs or signals: two cars from opposite directions arrive together; one turns left, one goes straight. Who yields?",
+        "back": "The left-turning driver yields to the one going straight."
       },
-      "question": "When two vehicles approach an intersection from opposite directions and one intends to turn left, who has the right-of-way?",
+      "question": "At an intersection without signs or signals, two drivers from opposite directions arrive at the same time, before either enters. One is going straight and one wants to turn left. Who has the right-of-way?",
       "options": [
         "The vehicle that signaled first",
         "The vehicle going straight",
         "The left-turning vehicle",
-        "The vehicle that arrived first"
+        "The vehicle on the left"
       ],
       "answer": 1,
       "explanation": "When two vehicles face each other and one is turning left, straight-ahead traffic has the right-of-way. Also, vehicles exiting a private driveway must stop and yield to all vehicles and pedestrians, and four-lane highways with a median wider than 30 feet are treated as two separate intersections."
@@ -1486,7 +1432,7 @@
         "front": "How far before a turn must you signal: under 45 mph, and at 45 mph or more?",
         "back": "At least 100 ft; at least 200 ft when the limit is 45 mph or more."
       },
-      "question": "On a highway where the speed limit is 45 mph or higher, you must signal before turning or changing lanes for at least:",
+      "question": "When the speed limit is 45 mph or more, what is the minimum distance you must signal before turning?",
       "options": [
         "200 feet",
         "100 feet",
@@ -1504,7 +1450,7 @@
         "front": "No parking within how many feet of a fire hydrant or fire station entrance?",
         "back": "15 feet."
       },
-      "question": "You may not park within how many feet of a fire hydrant?",
+      "question": "What is the closest you may legally park to a fire hydrant?",
       "options": [
         "10 feet",
         "20 feet",
@@ -1530,7 +1476,7 @@
         "Yield only to vehicles approaching from your left"
       ],
       "answer": 2,
-      "explanation": "Slow to 15–20 mph, yield to vehicles and bicyclists inside the roundabout, travel counterclockwise, do not change lanes inside, and signal before exiting (right lane for right turns, left lane for straight/left/U-turns in multi-lane roundabouts)."
+      "explanation": "Slow to 15–20 mph, yield to vehicles and bicyclists inside the roundabout, travel counterclockwise, don't change lanes inside, and signal before exiting. Watch signs and pavement markings to choose your lane before entering; in multi-lane roundabouts you typically use the right lane to turn right and the left lane to go straight, turn left, or make a U-turn."
     },
     {
       "id": "rul_09",
@@ -1540,7 +1486,7 @@
         "front": "To pass on a hill or curve, how far ahead must you be able to see?",
         "back": "At least 500 feet."
       },
-      "question": "To pass another vehicle on a curve or hill on a two-lane road, you must be able to see clearly ahead for at least:",
+      "question": "Where passing is otherwise allowed, what is the minimum distance you must be able to see clearly ahead to pass on a curve or hill on a two-lane road?",
       "options": [
         "200 feet",
         "500 feet",
@@ -1548,17 +1494,17 @@
         "1,000 feet"
       ],
       "answer": 1,
-      "explanation": "Never pass on any curve or hill unless you can see clearly ahead for at least 500 feet. Leave at least 2 feet clearance to the left when passing, and never pass at city intersections, marked rural intersections, railroad crossings, across solid/double yellow center lines, or past vehicles stopped at a crosswalk."
+      "explanation": "Passing on a curve or hill is always unsafe and usually illegal unless you can see clearly ahead for at least 500 feet. Leave at least 2 feet of clearance to the left when passing. Other places where passing is always unsafe and usually illegal include city intersections, marked rural intersections, railroad crossings, wherever there's a solid yellow line in your lane or a double solid yellow line, and past a vehicle stopped at a crosswalk."
     },
     {
       "id": "rul_10",
       "category": "rules_speed",
       "source": "Ch. 4 — Rural, Interstate Limits & 55 MPH Stopping Distance (p. 53)",
       "flashcard": {
-        "front": "Default speed limit outside cities and towns?",
-        "back": "55 mph (interstates may be posted up to 70 mph)."
+        "front": "Default speed limit on paved, marked roads outside cities and towns?",
+        "back": "55 mph (25 mph on unpaved or unmarked roads; interstates may be posted up to 70 mph)."
       },
-      "question": "Unless posted otherwise, what is the speed limit outside cities and towns?",
+      "question": "Unless posted otherwise, what is the speed limit on paved, marked roads outside cities and towns (not interstates)?",
       "options": [
         "55 mph",
         "45 mph",
@@ -1569,32 +1515,14 @@
       "explanation": "The statutory speed limit outside cities and towns is 55 mph, while interstates can be posted up to 70 mph (at 55 mph, total stopping distance is approximately 211 feet)."
     },
     {
-      "id": "rul_11",
-      "category": "rules_speed",
-      "source": "Ch. 4 — Drowsy Driving (p. 40)",
-      "flashcard": {
-        "front": "At 55 mph, how long does it take to travel the length of a football field?",
-        "back": "About 3.7 seconds."
-      },
-      "question": "At 55 mph, a vehicle travels the length of a football field in about:",
-      "options": [
-        "1.5 seconds",
-        "6 seconds",
-        "10 seconds",
-        "3.7 seconds"
-      ],
-      "answer": 3,
-      "explanation": "At 55 mph a vehicle covers the length of a football field in 3.7 seconds — no time for even a brief doze. Drowsy-driving crashes are often serious and happen most on high-speed rural highways when the driver is alone."
-    },
-    {
       "id": "rul_12",
       "category": "rules_speed",
       "source": "Ch. 4 — Drowsy Driving (pp. 40–41)",
       "flashcard": {
         "front": "On long trips, how often should you stop to stretch and walk?",
-        "back": "At least every 2 hours (and limit driving to about 300–400 miles a day)."
+        "back": "At least every 2 hours (and try to limit driving to about 300–400 miles a day)."
       },
-      "question": "To prevent drowsy driving on long trips, the handbook recommends stopping to stretch and walk at least every:",
+      "question": "On long trips, what is the longest the handbook says you should drive before getting out to stretch and walk?",
       "options": [
         "4 hours",
         "30 minutes",
@@ -1612,12 +1540,12 @@
         "front": "Name a warning sign of drowsy driving.",
         "back": "Not remembering the last few miles, drifting or hitting rumble strips, repeated yawning, trouble keeping eyes open."
       },
-      "question": "Which is a warning sign of drowsy driving?",
+      "question": "Which of these does the handbook list as a warning sign of drowsy driving?",
       "options": [
         "Your speed matches the flow of traffic",
         "You can't remember the last few miles",
         "You check your mirrors often",
-        "You feel thirsty"
+        "You feel alert and focused"
       ],
       "answer": 1,
       "explanation": "Warning signs include not remembering the last few miles, hitting a rumble strip or drifting from your lane, yawning repeatedly, and difficulty focusing or keeping your eyes open. If you become tired, stop."
@@ -1630,15 +1558,15 @@
         "front": "May an adult driver read or send email or texts while driving in NC?",
         "back": "No — using a phone for email or texting while driving is unlawful for all drivers."
       },
-      "question": "For drivers of any age in North Carolina, using a cell phone for texting or email while driving is:",
+      "question": "What does the handbook say about using a cell phone for texting or email while operating a vehicle on a public street or highway?",
       "options": [
-        "Unlawful",
-        "Allowed at red lights",
-        "Allowed hands-free",
-        "Allowed under 25 mph"
+        "It's unlawful for drivers of any age",
+        "It's allowed if the message is short",
+        "It's allowed when traffic is light",
+        "It's allowed under 25 mph"
       ],
       "answer": 0,
-      "explanation": "It is unlawful for anyone to use a cell phone for email or text messages while operating a vehicle on a public street, highway, or public vehicular area. Drivers under 18 may not use a phone at all except in an emergency."
+      "explanation": "It is unlawful for anyone to use a cell phone for email or text messages while operating a vehicle on a public street, highway, or public vehicular area. Drivers under 18 face stricter limits (see the Level 1–3 phone rules)."
     },
     {
       "id": "rul_15",
@@ -1648,7 +1576,7 @@
         "front": "Driving slower than the limit on a multi-lane highway — which lane?",
         "back": "The extreme right lane, except to pass, turn left, or avoid an obstruction."
       },
-      "question": "If you are driving slower than the posted limit on a multi-lane highway, you should use:",
+      "question": "On a multi-lane highway, when you're driving slower than the posted limit and not passing, turning left, or avoiding an obstruction, you should use:",
       "options": [
         "The far left lane",
         "Any lane",
@@ -1756,11 +1684,11 @@
         "front": "On a multi-lane highway, what must you check before changing lanes?",
         "back": "Mirrors, your blind spot over your shoulder, and the lane beyond the one you're entering."
       },
-      "question": "Before changing lanes on a multi-lane highway, you should also check:",
+      "question": "On a multi-lane highway, besides the lane you're moving into, what should you check so no one moves into the same space?",
       "options": [
         "Only your speedometer and fuel gauge",
         "The lane beyond the one you're entering",
-        "The lane to your other side",
+        "The oncoming lanes on the far side of the median",
         "Only your inside mirror"
       ],
       "answer": 1,
@@ -1790,7 +1718,7 @@
       "source": "Ch. 4 — Passing on the Right (p. 55)",
       "flashcard": {
         "front": "When is passing on the right allowed?",
-        "back": "On roads with 2+ lanes each way, one-way streets, around a left-turning car, or in a right-turn lane."
+        "back": "On roads with 2+ lanes each way, on one-way streets, when passing a vehicle in the left-turn lane, or in a lane for right turns."
       },
       "question": "Passing on the right is allowed when:",
       "options": [
@@ -1812,10 +1740,10 @@
       },
       "question": "When another vehicle is passing you, you must:",
       "options": [
-        "Speed up to finish quickly",
-        "Move to the center line",
-        "Keep right and never speed up",
-        "Brake hard to let them in"
+        "Speed up so they finish passing quickly",
+        "Move toward the center line",
+        "Never speed up; move right if they honk",
+        "Brake hard to let them in front of you"
       ],
       "answer": 2,
       "explanation": "When being passed you must help the other driver: if they blow the horn, move to the right edge, and never increase your speed. Speeding up and failing to give way is a misdemeanor if a crash causes injury or damage."
@@ -1826,9 +1754,9 @@
       "source": "Ch. 4 — Passing on Three-Lane Highways (p. 55)",
       "flashcard": {
         "front": "On a three-lane highway, where may you pass?",
-        "back": "Only in the center lane, and only where it's marked for passing in your direction."
+        "back": "Only in the center lane where it's marked for passing in your direction (or when the vehicle in the center lane is turning left)."
       },
-      "question": "On a three-lane highway, you may pass only:",
+      "question": "On a three-lane highway, unless the vehicle in the center lane is turning left, you may pass only:",
       "options": [
         "In the right lane when traffic is light",
         "In the center lane where marked for you",
@@ -1864,7 +1792,7 @@
         "front": "How far from an intersecting street's curb line must you park?",
         "back": "At least 25 feet (15 feet from right-of-way lines if there's no curb)."
       },
-      "question": "You may not park within how many feet of the curb line of an intersecting street?",
+      "question": "What is the closest you may legally park to the curb line of an intersecting street?",
       "options": [
         "15 feet",
         "10 feet",
@@ -1879,10 +1807,10 @@
       "category": "rules_speed",
       "source": "Ch. 4 — Parking (p. 56)",
       "flashcard": {
-        "front": "When is parking on a highway shoulder legal?",
-        "back": "Only if your car can be seen from 200 feet in both directions."
+        "front": "When is parking on a (non-interstate) highway shoulder legal?",
+        "back": "Only if your car can be seen from 200 feet in both directions. On interstates: designated areas or emergencies only."
       },
-      "question": "Parking on a highway shoulder is legal only if your vehicle can be seen from both directions for at least:",
+      "question": "On a highway other than an interstate, parking on the shoulder is legal only if your vehicle can be seen from both directions from a minimum distance of:",
       "options": [
         "100 feet",
         "500 feet",
@@ -1890,7 +1818,7 @@
         "50 feet"
       ],
       "answer": 2,
-      "explanation": "Parking on the paved or main-travel portion of a highway is illegal, and parking on the shoulder is illegal unless approaching drivers can see the vehicle from both directions for at least 200 feet."
+      "explanation": "Parking on the paved or main-travel part of a highway is illegal. Shoulder parking is illegal unless approaching drivers can see the vehicle from both directions for at least 200 feet. On interstates, parking within the right of way is allowed only in designated areas or emergencies."
     },
     {
       "id": "rul_29",
@@ -1911,24 +1839,6 @@
       "explanation": "Always park on the right side except on one-way streets. Before pulling out, check for traffic and give a left-turn signal, unless parked on the left side of a one-way street."
     },
     {
-      "id": "rul_30",
-      "category": "rules_speed",
-      "source": "Ch. 4 — Special Driving Situations (p. 57)",
-      "flashcard": {
-        "front": "What share of fatal crashes happen at intersections?",
-        "back": "More than one-third."
-      },
-      "question": "According to the handbook, about what share of fatal traffic crashes occur at intersections?",
-      "options": [
-        "More than one-third",
-        "About one-tenth",
-        "Nearly all of them",
-        "Less than 5 percent"
-      ],
-      "answer": 0,
-      "explanation": "Crashes occur most often at intersections — the most dangerous places on a street or highway — and more than one-third of fatal crashes happen there. The law requires slowing at intersections even with the right of way."
-    },
-    {
       "id": "rul_31",
       "category": "rules_speed",
       "source": "Ch. 4 — Right-of-Way at Intersections (p. 57)",
@@ -1936,11 +1846,11 @@
         "front": "At an uncontrolled intersection, who goes first if one car is already in it?",
         "back": "The vehicle already in the intersection."
       },
-      "question": "At an intersection without signs or signals, which vehicle has the right of way?",
+      "question": "At an intersection without signs or signals, one vehicle is already in the intersection and another is about to enter. Which has the right of way?",
       "options": [
         "The one traveling on the wider road",
         "The one going faster",
-        "The one turning left",
+        "The one about to enter",
         "The one already in the intersection"
       ],
       "answer": 3,
@@ -1952,7 +1862,7 @@
       "source": "Ch. 4 — Right-of-Way at Intersections (p. 57)",
       "flashcard": {
         "front": "Rule for changing lanes while driving straight through an intersection?",
-        "back": "Never change lanes in an intersection."
+        "back": "Never change lanes while moving straight through an intersection."
       },
       "question": "While moving straight through an intersection, you should:",
       "options": [
@@ -2042,7 +1952,7 @@
       "source": "Ch. 4 — Railroad Crossing Safety (pp. 61–62)",
       "flashcard": {
         "front": "You're on the tracks and the crossing lights start flashing. What do you do?",
-        "back": "Keep moving — don't stop or back up. Gates are flexible and can't trap you."
+        "back": "Keep moving — don't stop or back up; gates can't trap you once you're crossing. Never start across unless there's room for your car on the far side."
       },
       "question": "You are already crossing the tracks when the warning lights start flashing. You should:",
       "options": [
@@ -2132,7 +2042,7 @@
       "source": "Ch. 4 — Entering and Exiting the Interstate (p. 65)",
       "flashcard": {
         "front": "You missed your exit on the interstate. What should you do?",
-        "back": "Go to the next exit. Never slow, back up, or turn around."
+        "back": "Continue to the next exit. Don't slow down, back up, or turn around to try to make the missed one."
       },
       "question": "You miss your exit on an interstate. You should:",
       "options": [
@@ -2170,7 +2080,7 @@
         "front": "How often should you stop at rest areas on a long interstate trip?",
         "back": "Preferably at least once every 100 miles."
       },
-      "question": "On a long interstate trip, the handbook suggests stopping at rest areas at least once every:",
+      "question": "On a long interstate trip, what is the handbook's preferred maximum distance between rest-area stops?",
       "options": [
         "50 miles",
         "250 miles",
@@ -2271,6 +2181,240 @@
       "explanation": "Drive at a steady speed and signal early when slowing. If someone follows too closely, move to another lane and signal for them to pass. Stay in the middle of your lane with space on both sides."
     },
     {
+      "id": "rul_50",
+      "category": "rules_speed",
+      "source": "Ch. 4 — Intersections (p. 57)",
+      "flashcard": {
+        "front": "Unmarked intersection where it's hard to see in all directions — what do you do?",
+        "back": "Stop, then move forward slowly and cautiously."
+      },
+      "question": "At an unmarked intersection where it's hard to see in all directions, you should:",
+      "options": [
+        "Stop, then move forward slowly and cautiously",
+        "Speed up to get through it quickly",
+        "Sound your horn and go through without stopping",
+        "Slow down only if another car is in sight"
+      ],
+      "answer": 0,
+      "explanation": "At unmarked intersections where it is hard to see in all directions, stop and then move forward slowly and cautiously."
+    },
+    {
+      "id": "rul_51",
+      "category": "rules_speed",
+      "source": "Ch. 4 — Roundabouts (p. 59)",
+      "flashcard": {
+        "front": "Leaving a roundabout: what two things should you do?",
+        "back": "Signal your exit and yield to pedestrians using the crosswalk."
+      },
+      "question": "When leaving a roundabout, drivers should:",
+      "options": [
+        "Signal and yield to pedestrians in the crosswalk",
+        "Speed up so pedestrians see you coming",
+        "Yield to pedestrians only where there's a signal",
+        "Skip the signal, since the exit is obvious"
+      ],
+      "answer": 0,
+      "explanation": "Drivers should use turn signals when exiting a roundabout and yield to pedestrians using the crosswalk. Pedestrians should use the marked crosswalks along the outside of the roundabout."
+    },
+    {
+      "id": "rul_52",
+      "category": "rules_speed",
+      "source": "Ch. 4 — Roundabouts (p. 59)",
+      "flashcard": {
+        "front": "May you pass a bicyclist inside a roundabout?",
+        "back": "No. Drivers should not pass a bicyclist while inside the roundabout."
+      },
+      "question": "A bicyclist is riding in the middle of the lane inside a roundabout. You should:",
+      "options": [
+        "Pass on the left if the lane is wide enough",
+        "Not pass them while inside the roundabout",
+        "Honk so they move over to the shoulder",
+        "Pass carefully on their right side"
+      ],
+      "answer": 1,
+      "explanation": "Bicyclists should pick a lane before entering a multi-lane roundabout and ride in the middle of it, not along the shoulder. Drivers should not pass a bicyclist while inside the roundabout."
+    },
+    {
+      "id": "rul_53",
+      "category": "rules_speed",
+      "source": "Ch. 4 — Multi-Lane Roundabout (p. 59)",
+      "flashcard": {
+        "front": "Multi-lane roundabout: how do you pick your lane?",
+        "back": "From the signs and pavement markings, before entering. Don't change lanes inside."
+      },
+      "question": "Approaching a multi-lane roundabout, how should you choose your lane?",
+      "options": [
+        "Follow the signs and pavement markings before entering",
+        "Pick any lane, then change lanes inside the circle as needed",
+        "Always use the left lane to make a right turn",
+        "Enter in whichever lane has the fewest cars"
+      ],
+      "answer": 0,
+      "explanation": "As you approach, observe signs and pavement markings to choose the appropriate lane before entering. Typically the right lane exits right and the left lane goes straight, turns left, or makes a U-turn. Don't change lanes in the roundabout."
+    },
+    {
+      "id": "rul_54",
+      "category": "rules_speed",
+      "source": "Ch. 4 — Railroad Crossing Safety (pp. 61–62)",
+      "flashcard": {
+        "front": "Traffic is backed up across a railroad crossing ahead. What do you do?",
+        "back": "Wait before the tracks until there's room for your car beyond them. Never stop on the tracks."
+      },
+      "question": "Traffic ahead of you is backed up across a railroad crossing. You should:",
+      "options": [
+        "Wait until there's room for your car beyond the tracks",
+        "Pull onto the tracks and wait there for traffic to move",
+        "Cross only if the gates haven't started to lower",
+        "Follow closely so the gap ahead doesn't close"
+      ],
+      "answer": 0,
+      "explanation": "Never stop on train tracks for any reason (p. 61). Crossing gates will not trap you, but stopping traffic might: make sure the traffic ahead won't stop and block you in on the tracks (p. 62)."
+    },
+    {
+      "id": "rul_55",
+      "category": "rules_speed",
+      "source": "Ch. 4 — Railroad Crossings (p. 60)",
+      "flashcard": {
+        "front": "When you must stop at a railroad crossing, where do you stop?",
+        "back": "Within 50 feet, but not less than 15 feet, from the nearest rail."
+      },
+      "question": "When you must stop at a railroad crossing, how far from the nearest rail should you stop?",
+      "options": [
+        "Within 50 feet, but not less than 15 feet",
+        "Within 100 feet, but not less than 25 feet",
+        "Within 30 feet, but not less than 5 feet",
+        "Exactly beside the crossbuck, wherever it is"
+      ],
+      "answer": 0,
+      "explanation": "Stop within 50 feet but not less than 15 feet from the nearest rail when a signal warns of an approaching train; when a gate is lowered or a flagger signals; when a train within about 1,500 feet sounds its signal and is an immediate hazard; or when a train is plainly visible and in hazardous proximity. Don't proceed until it's safe."
+    },
+    {
+      "id": "rul_56",
+      "category": "rules_speed",
+      "source": "Ch. 4 — Intersections (p. 57)",
+      "flashcard": {
+        "front": "Pulling out of a private driveway — who must you yield to?",
+        "back": "Stop and yield to all other vehicles and pedestrians."
+      },
+      "question": "When pulling out of a private driveway onto a road, you must:",
+      "options": [
+        "Stop and yield to all vehicles and pedestrians",
+        "Yield only to the vehicles approaching from your left",
+        "Go first if you signaled before pulling out",
+        "Stop only if someone is on the sidewalk"
+      ],
+      "answer": 0,
+      "explanation": "When exiting a private driveway, stop and yield to all other vehicles and pedestrians."
+    },
+    {
+      "id": "rul_57",
+      "category": "rules_speed",
+      "source": "Ch. 4 — Hand Signals (p. 69)",
+      "flashcard": {
+        "front": "Hand signal for a left turn?",
+        "back": "Left arm and hand held straight out, first finger pointing."
+      },
+      "question": "The hand signal for a left turn is the left arm:",
+      "options": [
+        "Held straight out, pointing",
+        "Bent with the hand pointing up",
+        "Pointing down, palm back",
+        "Waved up and down"
+      ],
+      "answer": 0,
+      "explanation": "Hand signals are given from the driver's window with the left arm. Left turn: arm and hand straight out, first finger pointing. Right turn: arm out, forearm and hand straight up, palm forward. Stop or slow down: arm and hand pointing down, palm back."
+    },
+    {
+      "id": "rul_58",
+      "category": "rules_speed",
+      "source": "Ch. 4 — Speed (p. 53)",
+      "flashcard": {
+        "front": "If you must drive slower than the speed limit, what must you still do?",
+        "back": "Observe the posted minimum speed limit."
+      },
+      "question": "If you must drive slower than the posted speed limit, you should still:",
+      "options": [
+        "Observe the posted minimum speed limit",
+        "Drive on the shoulder so others can pass",
+        "Drive as slowly as you feel comfortable",
+        "Stay in the left lane so you're visible"
+      ],
+      "answer": 0,
+      "explanation": "Driving below the posted limit can be dangerous too. If you must drive slower, still observe the posted minimum speed limit. Very slow driving is especially dangerous just past the crest of a hill or around a curve."
+    },
+    {
+      "id": "rul_59",
+      "category": "rules_speed",
+      "source": "Ch. 4 — Drowsy Driving (p. 40)",
+      "flashcard": {
+        "front": "What should you do if you get tired while driving?",
+        "back": "Stop. A short nap (15–45 minutes) and caffeine help, but only temporarily."
+      },
+      "question": "If you become tired while driving, the handbook says to:",
+      "options": [
+        "Stop driving; a nap and caffeine help briefly",
+        "Roll down the window and turn up the radio loud",
+        "Speed up to reach your destination sooner",
+        "Drink coffee and keep driving until you arrive"
+      ],
+      "answer": 0,
+      "explanation": "If you become tired while driving, stop. A short nap of 15 to 45 minutes and caffeine can help temporarily. Get a full night of rest before driving, and on long trips get out to stretch and walk at least every 2 hours."
+    },
+    {
+      "id": "rul_60",
+      "category": "rules_speed",
+      "source": "Ch. 4 — Intersections (p. 57)",
+      "flashcard": {
+        "front": "Approaching an intersection where you have the right of way — what does the law require?",
+        "back": "Slow down anyway."
+      },
+      "question": "When you come to an intersection where you have the right of way, the law requires you to:",
+      "options": [
+        "Slow down anyway",
+        "Keep your speed so others know to wait",
+        "Sound your horn before you enter",
+        "Speed up to clear it quickly"
+      ],
+      "answer": 0,
+      "explanation": "The law requires that you slow down when you come to an intersection, even if you have the right of way. Even then, do everything you can to avoid hitting other vehicles or pedestrians."
+    },
+    {
+      "id": "rul_61",
+      "category": "rules_speed",
+      "source": "Ch. 4 — Interstate Highways (p. 64)",
+      "flashcard": {
+        "front": "Leaving an interstate: when do you slow down?",
+        "back": "Signal well in advance, enter the deceleration lane without slowing, then slow to the posted exit speed."
+      },
+      "question": "When leaving an interstate, when should you begin slowing down?",
+      "options": [
+        "After you've entered the deceleration lane",
+        "Before you reach the exit, while still in the travel lane",
+        "As soon as you see the first sign for your exit",
+        "Only once you reach the end of the exit ramp"
+      ],
+      "answer": 0,
+      "explanation": "When leaving the highway, signal your turn well in advance and enter the deceleration lane without slowing down. Then proceed at the posted exit speed limit."
+    },
+    {
+      "id": "rul_62",
+      "category": "rules_speed",
+      "source": "Ch. 4 — Backing (p. 56)",
+      "flashcard": {
+        "front": "What should you do before getting in a car to back it out?",
+        "back": "Check behind it for small objects or children — they're hard to see from the driver's seat."
+      },
+      "question": "Before getting into your vehicle to back out of a driveway, you should:",
+      "options": [
+        "Check behind it for small objects or children",
+        "Start the engine so it warms up first",
+        "Adjust the mirrors, since they show everything",
+        "Honk once to warn anyone nearby"
+      ],
+      "answer": 0,
+      "explanation": "Before entering your vehicle, check behind it for small objects or children; once you're in the driver's seat they're hard to see. Then steer with your left hand, look over your right shoulder through the back window, and back very slowly, no more than 10 mph."
+    },
+    {
       "id": "sgn_01",
       "category": "signs_markings",
       "source": "Ch. 5 — Traffic Signs: Octagon (p. 83)",
@@ -2286,7 +2430,7 @@
         "Railroad crossing ahead"
       ],
       "answer": 1,
-      "explanation": "The red 8-sided octagon shape is reserved exclusively for STOP signs (placed 6 to 50 feet from the intersection; stop at the stop line or crosswalk before entering with a clear view).",
+      "explanation": "The red 8-sided octagon shape is reserved exclusively for STOP signs. They're usually posted 6 to 50 feet from the intersection; stop at the marked stop line, or before the crosswalk or intersection, where you can see cross traffic.",
       "sign": "STOP_OCTAGON"
     },
     {
@@ -2343,7 +2487,7 @@
         "A steep hill ahead"
       ],
       "answer": 2,
-      "explanation": "A yellow pennant sign mounted on the left side of the highway warns drivers of a No Passing Zone ahead.",
+      "explanation": "A yellow pennant sign on the left side of the highway marks the beginning of a no-passing zone, where a solid yellow line starts in your lane. It supplements the rectangular DO NOT PASS sign.",
       "sign": "NO_PASSING_PENNANT"
     },
     {
@@ -2362,7 +2506,7 @@
         "A no passing zone"
       ],
       "answer": 1,
-      "explanation": "The round yellow sign with 'X' and 'RR' is the advance warning for a railroad crossing. When warning lights/gates are active or a train approaches, stop within 50 feet and not less than 15 feet from the nearest rail (Ch. 4, p. 60).",
+      "explanation": "The round yellow sign with 'X' and 'RR' is the advance warning for a railroad crossing: slow down, and stop if necessary to cross safely. When a stop is required (for example, signals flashing, a gate down, or a train plainly visible and close), stop within 50 feet but not less than 15 feet from the nearest rail (Ch. 4, p. 60).",
       "sign": "RAILROAD_CIRCLE"
     },
     {
@@ -2444,20 +2588,20 @@
     {
       "id": "sgn_10",
       "category": "signs_markings",
-      "source": "Ch. 5 — Signals, Lines & Pavement Markers (pp. 81, 88)",
+      "source": "Ch. 5 — Traffic Signals (p. 81)",
       "flashcard": {
-        "front": "Flashing red light or a dark (malfunctioning) signal — how do you treat it?",
-        "back": "As a stop sign."
+        "front": "Flashing red, or a broken signal with no one authorized directing traffic and no other control device operating?",
+        "back": "Stop. Treat a broken signal as an all-way stop."
       },
-      "question": "How must you treat a flashing red signal, or a signal that is out entirely?",
+      "question": "A flashing red signal, or a malfunctioning intersection signal when no officer or other authorized person is directing traffic and no other traffic control device is operating, should be treated as:",
       "options": [
-        "As a stop sign",
-        "As a yield sign",
-        "As a green light",
-        "As a caution warning"
+        "A stop sign",
+        "A yield sign",
+        "A green light",
+        "A caution warning only"
       ],
       "answer": 0,
-      "explanation": "A flashing red signal means stop (same as a stop sign), a flashing yellow signal means slow down and use caution, and a malfunctioning traffic light must be treated as a stop sign by all approaches (p. 81). Double solid yellow lines prohibit passing either way, red pavement markers warn of wrong-way driving, and blue markers indicate fire hydrants (p. 88)."
+      "explanation": "A flashing red signal means stop, the same as a stop sign, and a flashing yellow signal means slow down and use caution. A malfunctioning intersection signal must be treated as a stop sign by all approaches, unless an officer or other authorized person is directing traffic or another traffic control device is in operation."
     },
     {
       "id": "sgn_11",
@@ -2475,7 +2619,7 @@
         "Turn, but first yield to oncoming traffic and pedestrians"
       ],
       "answer": 3,
-      "explanation": "A flashing yellow arrow means the indicated turn is permitted, but you must yield to oncoming traffic and pedestrians. A solid green arrow means turns are allowed without yielding to oncoming traffic; a solid yellow arrow means prepare to stop; a solid red arrow means stop — no turns."
+      "explanation": "A flashing yellow arrow means the turn is permitted, but you must first yield to oncoming traffic and pedestrians. A solid green arrow means turns are allowed and you should not need to yield, but proceed with caution (U-turns yield to opposing right turns when both have green arrows). A solid yellow arrow means prepare to stop; a solid red arrow means stop — no turns."
     },
     {
       "id": "sgn_12",
@@ -2573,17 +2717,17 @@
       "source": "Ch. 5 — Traffic Signals (p. 80)",
       "flashcard": {
         "front": "What does a green arrow mean?",
-        "back": "A protected movement — you may cautiously make the turn shown."
+        "back": "A protected movement — proceed cautiously in the arrow's direction. A U-turn still yields to an opposing right turn when both have green arrows."
       },
       "question": "A green arrow signal means:",
       "options": [
         "Turning traffic must stop and wait",
         "A protected turn in the arrow's direction",
-        "Yield to oncoming traffic, then turn",
-        "The signal is about to change to red"
+        "Same as a flashing yellow arrow",
+        "The signal is about to change to red for you"
       ],
       "answer": 1,
-      "explanation": "A green arrow means a protected movement: you may cautiously enter the intersection to make the movement shown. A red arrow means turning traffic must stop; a yellow arrow means the protected arrow is ending."
+      "explanation": "A green arrow means a protected movement: you may cautiously enter the intersection to make the movement shown. U-turning traffic should still yield to opposing right turns when both have green arrows. A red arrow means turning traffic must stop; a yellow arrow means the protected arrow is ending."
     },
     {
       "id": "sgn_18",
@@ -2619,7 +2763,7 @@
         "Prepare to stop"
       ],
       "answer": 3,
-      "explanation": "On turn signal heads: solid red arrow — stop, no turns; solid yellow arrow — prepare to stop; flashing yellow arrow — turn after yielding to oncoming traffic and pedestrians; solid green arrow — turn without needing to yield."
+      "explanation": "On turn signal heads: solid red arrow — stop, no turns; solid yellow arrow — prepare to stop; flashing yellow arrow — turn after yielding to oncoming traffic and pedestrians; solid green arrow — turn, and you should not need to yield, but proceed with caution (U-turns yield to opposing right turns when both have green arrows)."
     },
     {
       "id": "sgn_20",
@@ -2755,12 +2899,12 @@
         "front": "On a two-lane road with a solid and a broken yellow line, who may pass?",
         "back": "Drivers on the side with the broken line, when it's safe."
       },
-      "question": "On a two-lane road, passing with care is permitted when:",
+      "question": "On a two-lane road, which centerline marking lets you pass with care?",
       "options": [
-        "The solid yellow line is on your side",
-        "There are double solid yellow lines",
-        "A solid white line is on your right",
-        "The broken yellow line is on your side"
+        "A solid yellow line on your own side",
+        "Double solid yellow lines",
+        "A solid white center line",
+        "A broken yellow line on your side"
       ],
       "answer": 3,
       "explanation": "On a two-lane road, passing with care is permitted if the skipped (broken) yellow line is in your lane. You can't cross double solid yellow lines to pass in either direction."
@@ -2773,7 +2917,7 @@
         "front": "On a divided highway, a solid yellow line is on your right and white on your left. What's wrong?",
         "back": "You're going the wrong way — yellow should be the left edge line."
       },
-      "question": "On a divided highway, you notice the solid yellow edge line is on your right. This means:",
+      "question": "On a divided highway, the solid white edge line is on your left and the solid yellow edge line is on your right. This means:",
       "options": [
         "You're in the passing lane",
         "You're approaching a work zone",
@@ -2817,7 +2961,213 @@
         "The posted signs only"
       ],
       "answer": 0,
-      "explanation": "When an officer is directing traffic, obey the officer's hand signals instead of normal signals or signs. A raised palm and a long whistle blast mean stop; a hand motion and short blasts mean go."
+      "explanation": "When an officer is directing traffic, obey the officer instead of the normal signals or signs. Most officers signal stop with a raised palm and a long whistle blast."
+    },
+    {
+      "id": "sgn_31",
+      "category": "signs_markings",
+      "source": "Ch. 5 — Traffic Signals (pp. 80–81)",
+      "flashcard": {
+        "front": "Your U-turn and an opposing right turn both have green arrows. Who yields?",
+        "back": "The U-turning driver yields to the opposing right turn."
+      },
+      "question": "You're making a U-turn on a green arrow while opposing traffic has a green arrow to turn right. Who should yield?",
+      "options": [
+        "You, the U-turning driver",
+        "The right-turning driver",
+        "Whoever reaches the intersection last",
+        "Neither, since both arrows are protected"
+      ],
+      "answer": 0,
+      "explanation": "A green arrow gives a protected movement, but U-turning traffic should yield to opposing right-turning traffic when both have green arrows at the same time."
+    },
+    {
+      "id": "sgn_32",
+      "category": "signs_markings",
+      "source": "Ch. 5 — Pavement Markers (p. 88)",
+      "flashcard": {
+        "front": "What do blue reflective pavement markers show? Red ones?",
+        "back": "In some areas, blue markers show nearby fire hydrants or water supplies for firefighters. Red markers show wrong-way movement."
+      },
+      "question": "In some areas, blue reflective pavement markers on the road show:",
+      "options": [
+        "A lane that is closed ahead",
+        "Nearby fire hydrants or water supplies",
+        "That you're traveling the wrong way on this road",
+        "A lane reserved for bicycles"
+      ],
+      "answer": 1,
+      "explanation": "White and yellow pavement markers make lines easier to see at night when the road is wet. Red markers indicate wrong-way movement. In some areas, blue markers show the location of nearby fire hydrants or water supplies for firefighters."
+    },
+    {
+      "id": "sgn_33",
+      "category": "signs_markings",
+      "source": "Ch. 5 — Warning Signs (pp. 84, 87); Ch. 4 — Curves (p. 53)",
+      "flashcard": {
+        "front": "Warning sign with an arrow curving smoothly to the right — what does it mean?",
+        "back": "A curve to the right ahead; slow down before you enter it."
+      },
+      "question": "What does this warning sign mean?",
+      "options": [
+        "Curve to the right ahead",
+        "Merging traffic ahead",
+        "Two-way traffic ahead",
+        "Sharp right turn ahead"
+      ],
+      "answer": 0,
+      "explanation": "Diamond-shaped signs, normally black on yellow, are caution or warning signs. A smoothly curving arrow warns of a curve to the right ahead (a sharp right-angle arrow would mean a right turn), so adjust your speed before you enter it.",
+      "sign": "WARNING_CURVE"
+    },
+    {
+      "id": "sgn_34",
+      "category": "signs_markings",
+      "source": "Ch. 5 — Warning Signs (pp. 84, 87)",
+      "flashcard": {
+        "front": "Warning sign with a second lane joining from the side — what does it mean?",
+        "back": "Merging traffic ahead; adjust speed and position so traffic can merge safely."
+      },
+      "question": "What does this warning sign mean?",
+      "options": [
+        "Two-way traffic ahead",
+        "Merging traffic ahead",
+        "Curve ahead",
+        "Divided highway ahead"
+      ],
+      "answer": 1,
+      "explanation": "Diamond-shaped signs, normally black on yellow, are caution or warning signs. This one warns that traffic is merging ahead; adjust your speed and lane position so it can merge safely.",
+      "sign": "WARNING_MERGE"
+    },
+    {
+      "id": "sgn_35",
+      "category": "signs_markings",
+      "source": "Ch. 5 — Warning Signs (pp. 84, 87)",
+      "flashcard": {
+        "front": "Warning sign with arrows pointing in opposite directions — what does it mean?",
+        "back": "Two-way traffic ahead; keep right and expect oncoming vehicles."
+      },
+      "question": "What does this warning sign mean?",
+      "options": [
+        "Merging traffic ahead",
+        "Curve ahead",
+        "Two-way traffic ahead",
+        "Passing lane ahead"
+      ],
+      "answer": 2,
+      "explanation": "Diamond-shaped signs, normally black on yellow, are caution or warning signs. This one warns that the road ahead carries traffic in both directions, so keep right and expect oncoming vehicles.",
+      "sign": "WARNING_TWO_WAY"
+    },
+    {
+      "id": "sgn_36",
+      "category": "signs_markings",
+      "source": "Ch. 5 — Pavement Markers (p. 88)",
+      "flashcard": {
+        "front": "What do red reflective pavement markers mean?",
+        "back": "Wrong-way movement. If red markers are facing you, you may be traveling the wrong way."
+      },
+      "question": "Red reflective pavement markers facing you on the road indicate:",
+      "options": [
+        "Wrong-way movement",
+        "A nearby fire hydrant",
+        "A lane closed ahead",
+        "A school zone"
+      ],
+      "answer": 0,
+      "explanation": "Red pavement markers indicate wrong-way movements for motorists. White and yellow markers make lines easier to see at night when the road is wet, and in some areas blue markers show nearby fire hydrants or water supplies."
+    },
+    {
+      "id": "sgn_37",
+      "category": "signs_markings",
+      "source": "Ch. 5 — Warning Signs (pp. 84, 87)",
+      "flashcard": {
+        "front": "Yellow warning diamond with an upward arrow above a red stop octagon — what does it mean?",
+        "back": "A stop sign is ahead, often hidden by a curve or objects. Be ready to stop."
+      },
+      "question": "What does this warning sign mean?",
+      "options": [
+        "Stop sign ahead",
+        "Stop here immediately",
+        "Traffic signal ahead",
+        "Crossroad ahead"
+      ],
+      "answer": 0,
+      "explanation": "Diamond-shaped signs, normally black on yellow, are caution or warning signs. The STOP AHEAD sign is one of the most important: it's placed far ahead of a stop sign when a curve or other objects block your view of it.",
+      "sign": "STOP_AHEAD"
+    },
+    {
+      "id": "sgn_38",
+      "category": "signs_markings",
+      "source": "Ch. 5 — Warning Signs (p. 87)",
+      "flashcard": {
+        "front": "Warning sign showing a traffic light — what does it mean?",
+        "back": "A traffic signal is ahead; be prepared to stop."
+      },
+      "question": "What does this warning sign mean?",
+      "options": [
+        "Stop sign ahead",
+        "Traffic signal ahead",
+        "Railroad crossing ahead",
+        "Crossroad ahead"
+      ],
+      "answer": 1,
+      "explanation": "Diamond-shaped signs, normally black on yellow, are caution or warning signs. This one warns of a traffic signal ahead, so be prepared to stop.",
+      "sign": "SIGNAL_AHEAD"
+    },
+    {
+      "id": "sgn_39",
+      "category": "signs_markings",
+      "source": "Ch. 5 — Warning Signs (p. 87)",
+      "flashcard": {
+        "front": "Yellow warning diamond with an arrow bending sharply to the right — what does it mean?",
+        "back": "A sharp right turn ahead. A smoothly right-curving arrow would mean a curve to the right."
+      },
+      "question": "What does this warning sign mean?",
+      "options": [
+        "Curve to the right ahead",
+        "Sharp right turn ahead",
+        "Side road ahead",
+        "Right lane ends ahead"
+      ],
+      "answer": 1,
+      "explanation": "Diamond-shaped signs, normally black on yellow, are caution or warning signs. A right-angle arrow warns of a sharp right turn ahead; a smoothly bending arrow means a curve. Slow down well before the turn.",
+      "sign": "WARNING_RIGHT_TURN"
+    },
+    {
+      "id": "sgn_40",
+      "category": "signs_markings",
+      "source": "Ch. 5 — Warning Signs (p. 87)",
+      "flashcard": {
+        "front": "Warning sign with a plus-shaped symbol — what does it mean?",
+        "back": "A crossroad ahead: watch for cross traffic."
+      },
+      "question": "What does this warning sign mean?",
+      "options": [
+        "Hospital ahead",
+        "Side road ahead",
+        "Crossroad ahead",
+        "Railroad crossing ahead"
+      ],
+      "answer": 2,
+      "explanation": "Diamond-shaped signs, normally black on yellow, are caution or warning signs. This one warns that another road crosses yours ahead; watch for cross traffic.",
+      "sign": "CROSS_ROAD"
+    },
+    {
+      "id": "sgn_41",
+      "category": "signs_markings",
+      "source": "Ch. 5 — Warning Signs (p. 87)",
+      "flashcard": {
+        "front": "Warning sign with a road branching off one side — what does it mean?",
+        "back": "A side road joins ahead; watch for vehicles entering."
+      },
+      "question": "What does this warning sign mean?",
+      "options": [
+        "Crossroad ahead",
+        "Right lane ends ahead",
+        "Sharp right turn ahead",
+        "Side road ahead"
+      ],
+      "answer": 3,
+      "explanation": "Diamond-shaped signs, normally black on yellow, are caution or warning signs. This one warns that a side road joins from the right ahead; watch for vehicles entering.",
+      "sign": "SIDE_ROAD"
     },
     {
       "id": "shr_01",
@@ -2860,18 +3210,18 @@
       "category": "sharing_road",
       "source": "Ch. 4 — NC Move Over Law (p. 49)",
       "flashcard": {
-        "front": "Move Over Law: approaching a stopped emergency/public service vehicle with flashing lights?",
-        "back": "Move out of the adjacent lane if there are 2+ lanes your way; otherwise slow to a safe speed."
+        "front": "Emergency vehicle, or service vehicle helping with a wrecked or disabled vehicle, stopped within 12 feet of the road with warning lights on — what does the Move Over Law require?",
+        "back": "2+ lanes your way: use a lane not nearest it until safely clear. One lane your way: slow to a safe speed until completely past."
       },
-      "question": "Under North Carolina's Move Over Law, when you approach an emergency or public service vehicle parked within 12 feet of the roadway with flashing lights:",
+      "question": "Under North Carolina's Move Over Law, when you approach an authorized emergency vehicle, or a public service vehicle assisting motorists or law enforcement with wrecked or disabled vehicles, stopped within 12 feet of the roadway with warning lights on, you must:",
       "options": [
         "Keep your speed, but stay in your own lane and use caution",
-        "Move out of the adjacent lane, or slow down if you can't",
+        "With 2+ lanes your way, leave the nearest lane; otherwise slow to a safe speed",
         "Stop in your lane until the vehicle leaves",
-        "Slow to 25 mph regardless of lanes"
+        "Slow to 25 mph regardless of how many lanes"
       ],
       "answer": 1,
-      "explanation": "When an emergency or public service vehicle is parked or standing within 12 feet of the roadway with flashing lights, move out of the adjacent lane on highways with two or more lanes in the same direction, or slow down and drive at a reduced, safe speed on a highway with only one lane of traffic in the same direction."
+      "explanation": "When an authorized emergency vehicle, or a public service vehicle assisting motorists or law enforcement with wrecked or disabled vehicles, is parked or standing within 12 feet of the roadway with warning lights on: if there are two or more lanes in your direction, move into a lane that isn't the one nearest it and stay there until you're safely clear; if there's only one lane in your direction, drive at a reduced, safe speed until you're completely past."
     },
     {
       "id": "shr_04",
@@ -2917,7 +3267,7 @@
         "front": "How far behind a large truck can its rear No-Zone extend?",
         "back": "Up to 200 feet. If you can't see the driver in their side mirror, they can't see you."
       },
-      "question": "How far behind a large tractor-trailer can its rear blind spot ('No-Zone') extend, and how can you check if the truck driver sees you?",
+      "question": "How far behind a large tractor-trailer can its rear blind spot ('No-Zone') extend?",
       "options": [
         "Up to 50 feet",
         "Up to 100 feet",
@@ -2979,25 +3329,25 @@
         "Pull to the right, clear of intersections, and stop"
       ],
       "answer": 3,
-      "explanation": "Pull to the right edge/curb and stop clear of intersections (unless traveling the opposite direction on a 4-lane limited-access highway with a median). Do not follow or park within 1 block of a responding fire truck, do not park within 100 feet of a stopped emergency vehicle, and never drive over a fire hose."
+      "explanation": "Pull to the right edge or curb and stop clear of intersections (unless you're traveling the opposite direction on a four-lane limited-access highway with a median). Don't drive or park closer than one block from fire trucks answering an alarm, don't park within 100 feet of an emergency vehicle stopped to investigate a crash or give assistance, and never drive over a fire hose."
     },
     {
       "id": "shr_10",
       "category": "sharing_road",
       "source": "Ch. 4 — Funeral Processions (p. 52)",
       "flashcard": {
-        "front": "Funeral procession: may you pass it?",
+        "front": "Same direction as a funeral procession: may you pass it?",
         "back": "Only on a highway with 2 or more lanes in your direction; never cut through it."
       },
-      "question": "When encountering a funeral procession traveling with headlights lit in North Carolina, drivers must:",
+      "question": "You're driving in the same direction as a funeral procession. When may you pass it?",
       "options": [
-        "Yield, but you may pass using the oncoming lane",
-        "Yield only if a police escort is present",
-        "Yield and pass only where 2+ lanes go your direction",
-        "Cut through the line if you need to exit"
+        "On any road, using the oncoming lane",
+        "Only if a police escort waves you by",
+        "Only where 2+ lanes go your direction",
+        "By cutting through a gap in the line if you need to exit"
       ],
       "answer": 2,
-      "explanation": "Vehicles in a funeral procession have headlights (and hazard lights if equipped) lit. Yield right-of-way, do not drive between them, and pass only where the highway is marked for two or more lanes of moving traffic in the same direction."
+      "explanation": "Every vehicle in a procession has its headlights on (and hazard lights, if equipped). If you're traveling the same direction, don't pass except on a highway marked for two or more lanes of moving traffic in that direction, and never drive between vehicles in the procession. Drivers going the opposite direction may yield to it, but aren't required to."
     },
     {
       "id": "shr_11",
@@ -3056,7 +3406,7 @@
     {
       "id": "shr_14",
       "category": "sharing_road",
-      "source": "Ch. 4 — School Buses (p. 47)",
+      "source": "Ch. 4 — School Buses (pp. 47, 53)",
       "flashcard": {
         "front": "What is the maximum speed limit for a school bus?",
         "back": "45 mph."
@@ -3069,7 +3419,7 @@
         "40 mph"
       ],
       "answer": 2,
-      "explanation": "The maximum speed limit for a school bus is 45 mph (school activity buses: 55). Buses mostly run around 7–9 a.m. and 2–4 p.m., when drivers should be especially careful."
+      "explanation": "The maximum speed limit for a school bus is 45 mph (p. 47); school activity buses are limited to 55 mph (p. 53). Buses mostly run around 7–9 a.m. and 2–4 p.m., when drivers should be especially careful."
     },
     {
       "id": "shr_15",
@@ -3097,7 +3447,7 @@
         "front": "How close may you park to an emergency vehicle stopped at a crash?",
         "back": "No closer than 100 feet."
       },
-      "question": "You may not park within how many feet of an emergency vehicle stopped to help at a crash?",
+      "question": "What is the closest you may park to an emergency vehicle stopped to help at a crash?",
       "options": [
         "100 feet",
         "50 feet",
@@ -3182,7 +3532,7 @@
     {
       "id": "shr_21",
       "category": "sharing_road",
-      "source": "Ch. 4 — Safe Driving Around Farm Equipment (p. 52)",
+      "source": "Ch. 4 — Safe Driving Around Farm Equipment (pp. 51–52)",
       "flashcard": {
         "front": "On which roads is farm equipment NOT allowed?",
         "back": "Interstates."
@@ -3195,7 +3545,7 @@
         "Interstates"
       ],
       "answer": 3,
-      "explanation": "Farm equipment may travel on most NC roads except interstates. It must have a front white light and a rear red light visible up to 500 feet (or two 4-inch red reflectors). Because it's slow, the closing gap shrinks quickly."
+      "explanation": "Farm equipment may travel on most NC roads except interstates (p. 52). It must have a front white light and a rear red light visible for up to 500 feet; two red reflectors at least 4 inches across can replace the rear light (p. 51). Because it's slow, the gap closes quickly."
     },
     {
       "id": "shr_22",
@@ -3203,14 +3553,14 @@
       "source": "Ch. 4 — Funeral Processions (p. 52)",
       "flashcard": {
         "front": "A funeral procession is going through a red light and you have a green. Can you enter?",
-        "back": "Not unless you can do so safely without crossing the procession's path."
+        "back": "Only if you can do so safely and without crossing the procession's path."
       },
       "question": "A funeral procession is going through a red light and you have a green light. You should:",
       "options": [
         "Enter because you have the green light",
-        "Sound your horn and proceed",
-        "Not enter unless you can avoid its path",
-        "Merge into the procession"
+        "Sound your horn and proceed through",
+        "Only enter if it's safe and clear of its path",
+        "Merge into the procession behind the last car"
       ],
       "answer": 2,
       "explanation": "When a procession proceeds through a red light, a driver not in it must not enter the intersection even on green unless it can be done safely without crossing the procession's path. Never knowingly drive between vehicles in a procession."
@@ -3275,17 +3625,17 @@
       "source": "Ch. 6 — Bicycles (p. 89)",
       "flashcard": {
         "front": "Do DWI laws apply to bicyclists?",
-        "back": "Yes — bicycles are vehicles and riders must obey the same traffic laws, including DWI."
+        "back": "Yes. Bicycles are vehicles, so bicyclists must obey the same traffic laws, including DWI laws."
       },
       "question": "Under North Carolina law, bicycles are:",
       "options": [
         "Treated the same as pedestrians on wheels",
         "Allowed only in bike lanes",
-        "Vehicles that must obey traffic laws",
-        "Exempt from DWI laws"
+        "Vehicles that must obey traffic laws, including DWI",
+        "Exempt from traffic signals"
       ],
       "answer": 2,
-      "explanation": "Bicycles are vehicles, so bicyclists must obey the same traffic laws as other drivers, including DWI laws. Cyclists may use the full travel lane when conditions require."
+      "explanation": "Because bicycles are vehicles, bicyclists must obey the same traffic laws as other drivers, including DWI laws. Cyclists may use the full travel lane when conditions require."
     },
     {
       "id": "shr_27",
@@ -3295,7 +3645,7 @@
         "front": "What lights does a bicycle need at night?",
         "back": "A front light visible 300 ft and a rear red light or reflector visible 200 ft."
       },
-      "question": "At night, a bicycle must have a front light visible for at least:",
+      "question": "At night, a bicycle's front light must be visible from a minimum distance of:",
       "options": [
         "100 feet",
         "300 feet",
@@ -3349,7 +3699,7 @@
         "front": "Which side of the road should pedestrians walk on when there's no sidewalk?",
         "back": "The left side, facing traffic."
       },
-      "question": "When walking along a road, pedestrians should walk:",
+      "question": "When walking along a road with no sidewalk, pedestrians should walk:",
       "options": [
         "On the right, with traffic",
         "In the center of the lane",
@@ -3358,24 +3708,6 @@
       ],
       "answer": 2,
       "explanation": "Pedestrians should walk on the left side facing traffic, wear or carry something white, use a flashlight at night, and be ready to get out of the way."
-    },
-    {
-      "id": "shr_31",
-      "category": "sharing_road",
-      "source": "Ch. 6 — You as a Pedestrian (p. 91)",
-      "flashcard": {
-        "front": "In cities, what share of people killed in crashes are pedestrians?",
-        "back": "About two of every five."
-      },
-      "question": "In cities, about how many people killed by motor vehicle crashes are pedestrians?",
-      "options": [
-        "About one of every 20",
-        "About two of every five",
-        "About one of every 10",
-        "Nearly all of them"
-      ],
-      "answer": 1,
-      "explanation": "In cities about two of every five people killed by motor vehicle crashes are pedestrians; in rural areas about one of every 10. Most are children, elderly people, or people who have been drinking."
     },
     {
       "id": "shr_32",
@@ -3432,24 +3764,6 @@
       "explanation": "Use extreme caution passing a trailer and its towing vehicle — it may take half a mile of clear roadway. Watch for sway, and know that sudden braking can make a trailer jackknife."
     },
     {
-      "id": "shr_35",
-      "category": "sharing_road",
-      "source": "Ch. 6 — Motorcycles and Mopeds (p. 93)",
-      "flashcard": {
-        "front": "In most car–motorcycle crashes in NC, who is usually at fault?",
-        "back": "The car driver, who usually says they didn't see the motorcycle."
-      },
-      "question": "In most North Carolina crashes between a car and a motorcycle:",
-      "options": [
-        "The motorcyclist is at fault",
-        "The car driver is at fault",
-        "Road conditions are to blame",
-        "Neither driver was speeding"
-      ],
-      "answer": 1,
-      "explanation": "About two-thirds of motorcycle crashes in NC involve a car, and in most the car driver is at fault, usually claiming not to have seen the motorcycle. Look carefully before turning or changing lanes."
-    },
-    {
       "id": "shr_36",
       "category": "sharing_road",
       "source": "Ch. 6 — Motorcycles (p. 93)",
@@ -3504,22 +3818,76 @@
       "explanation": "Since July 2015, all moped operators must register with DMV and display a license plate on the rear at all times. Registration costs $29.50 a year (plus a transit tax in some counties)."
     },
     {
-      "id": "shr_39",
+      "id": "shr_40",
       "category": "sharing_road",
-      "source": "Ch. 6 — Keeping the Road Litter-Free (p. 95)",
+      "source": "Ch. 4 — Funeral Processions (p. 52)",
       "flashcard": {
-        "front": "If litter blows out of your car, who is responsible? What's the minimum fine?",
-        "back": "The driver; the minimum fine is $250."
+        "front": "The lead car of a funeral procession crossed on green, then the light turned red. What may the rest do?",
+        "back": "Continue through the intersection without stopping, using extra care."
       },
-      "question": "When litter is thrown or blown from a vehicle, the minimum fine for the driver, if convicted, is:",
+      "question": "The lead vehicle of a funeral procession crossed an intersection on a green light, which then turned red. The vehicles following it:",
       "options": [
-        "$50",
-        "$250",
-        "$100",
-        "$1,000"
+        "May continue through, using extra care",
+        "Must stop and wait for the next green",
+        "May continue only with a police escort",
+        "Must split up and regroup after the light"
       ],
-      "answer": 1,
-      "explanation": "The driver is held responsible for litter thrown or blown from the vehicle. A conviction carries a $250–$1,000 fine; a second offense within three years, $500–$2,000. Litter also draws wildlife toward roads."
+      "answer": 0,
+      "explanation": "The lead vehicle must obey traffic signals. Once it has crossed in accordance with the signal (or when directed by an officer or funeral director, or led by a law enforcement vehicle), the rest of the procession may proceed through without stopping, using extra care toward other vehicles and pedestrians."
+    },
+    {
+      "id": "shr_41",
+      "category": "sharing_road",
+      "source": "Ch. 6 — You as a Pedestrian (p. 91)",
+      "flashcard": {
+        "front": "How should a pedestrian walking near traffic at night help drivers see them?",
+        "back": "Wear or carry something white and use a flashlight."
+      },
+      "question": "When walking near traffic at night, the handbook says pedestrians should:",
+      "options": [
+        "Wear or carry something white and use a flashlight",
+        "Wear dark clothing so headlights don't cause any glare",
+        "Walk on the right side, with traffic",
+        "Assume drivers can see them under streetlights"
+      ],
+      "answer": 0,
+      "explanation": "Pedestrians should walk on the left facing traffic, wear or carry something white, do everything they can to be visible, and be ready to move out of the way. At night it's harder for drivers to see you, so use a flashlight."
+    },
+    {
+      "id": "shr_42",
+      "category": "sharing_road",
+      "source": "Ch. 6 — Motorcycles and Mopeds (pp. 92–93)",
+      "flashcard": {
+        "front": "Why look extra carefully for motorcycles before turning left?",
+        "back": "They're hard to see and can be hidden in blind spots, especially in left turns."
+      },
+      "question": "Why should you look especially carefully for motorcycles before turning left?",
+      "options": [
+        "They're hard to see, and blind spots can hide them",
+        "They are required to yield to cars turning left",
+        "They usually travel much faster than other traffic",
+        "They can't stop as quickly as cars can"
+      ],
+      "answer": 0,
+      "explanation": "Motorcycles and mopeds are hard to see and can be hidden entirely by blind spots; in many left-turn situations they're even harder to see. Look for them before you turn, change lanes, or pull out."
+    },
+    {
+      "id": "shr_43",
+      "category": "sharing_road",
+      "source": "Ch. 6 — Be Visible (p. 90)",
+      "flashcard": {
+        "front": "Bicycle at night: what's required on the rear?",
+        "back": "A red light or reflector visible from at least 200 feet."
+      },
+      "question": "At night, a bicycle's rear red light or reflector must be visible from a minimum distance of:",
+      "options": [
+        "50 feet",
+        "100 feet",
+        "200 feet",
+        "500 feet"
+      ],
+      "answer": 2,
+      "explanation": "At night the law requires a bicycle to have a front light visible for at least 300 feet and a red light or reflector on the rear visible for at least 200 feet."
     },
     {
       "id": "emg_01",
@@ -3609,7 +3977,7 @@
         "Shift into Neutral and coast"
       ],
       "answer": 0,
-      "explanation": ": in a manual-shift car, shift into a lower gear, release the clutch, and apply the emergency brake; in an automatic-shift car, apply the emergency brake and move the gearshift lever to low-range."
+      "explanation": "In a manual-shift car, shift into a lower gear, release the clutch, and apply the emergency brake. In an automatic, apply the emergency brake and move the gearshift lever to low-range."
     },
     {
       "id": "emg_06",
@@ -3645,7 +4013,7 @@
         "500 feet"
       ],
       "answer": 2,
-      "explanation": "High beams must let you see 200 feet ahead and low beams 75 feet ahead (with red taillights visible 500 feet and white license plate light 50 feet). Always use low beams in cities and whenever approaching or following another vehicle, and look slightly to the right to avoid glare."
+      "explanation": "With high beams you should be able to see a person 200 feet ahead, and with low beams 75 feet ahead (p. 65). Always use low beams in cities and whenever approaching or following another vehicle, and look slightly to the right to avoid glare (p. 71)."
     },
     {
       "id": "emg_08",
@@ -3657,8 +4025,8 @@
       },
       "question": "According to the NC Driver Handbook, when are drivers legally required to turn on their headlights?",
       "options": [
-        "Sunset to sunrise, visibility of 1,000 ft or less, and in any rain at all",
-        "Sunset to sunrise, visibility of 400 ft or less, and when wipers are in use",
+        "Sunset to sunrise, when visibility is 1,000 ft or less, and in any rain or drizzle at all",
+        "Sunset to sunrise, visibility of 400 ft or less, and when using wipers due to bad weather",
         "Sunset to sunrise only",
         "Only when visibility is under 200 ft"
       ],
@@ -3691,7 +4059,7 @@
         "front": "What does 'overdriving your headlights' mean?",
         "back": "Driving so fast you can't stop within the distance your headlights show."
       },
-      "question": "What does the night-driving safety rule ('do not overdrive your headlights') mean?",
+      "question": "What does overdriving your headlights mean?",
       "options": [
         "Using high beams when another car is approaching from the other way",
         "Driving with headlights on in daylight",
@@ -3778,12 +4146,12 @@
       "category": "emergencies_weather",
       "source": "Ch. 4 — Rain (p. 72)",
       "flashcard": {
-        "front": "How much longer can stopping distances be on slippery pavement?",
-        "back": "2 to 10 times longer than on dry pavement."
+        "front": "How do stopping distances on slippery pavement compare with dry pavement?",
+        "back": "They can be 2 to 10 times the dry-pavement distance."
       },
-      "question": "Stopping distances on slippery pavement can be how much longer than on dry pavement?",
+      "question": "Stopping distances on slippery pavement can be how many times the dry-pavement stopping distance?",
       "options": [
-        "About 10 percent",
+        "About 1.1 times",
         "1.5 times at most",
         "2 to 10 times",
         "20 to 30 times"
@@ -3814,10 +4182,10 @@
       "category": "emergencies_weather",
       "source": "Ch. 4 — Driving in Flood Conditions (p. 73)",
       "flashcard": {
-        "front": "How deep must fast-moving water be to sweep a car off the road?",
-        "back": "About 6 inches (12 inches can float or overturn a car)."
+        "front": "How shallow can fast-moving water be and still sweep a car off the road?",
+        "back": "Reports say as little as about 6 inches (12 inches can float or overturn a car). Never drive through standing water."
       },
-      "question": "Reports show that fast-moving water only about how deep can sweep a car off the highway?",
+      "question": "According to reports cited in the handbook, fast-moving water as shallow as about how deep can sweep a car off the highway?",
       "options": [
         "6 inches",
         "2 feet",
@@ -3918,24 +4286,6 @@
       "explanation": "Dry wet brakes by driving a short distance while applying light pressure to the brake pedal; the heat from friction evaporates water from the linings."
     },
     {
-      "id": "emg_23",
-      "category": "emergencies_weather",
-      "source": "Ch. 4 — Wet Brakes (p. 75)",
-      "flashcard": {
-        "front": "How should you control speed on a long, steep downhill?",
-        "back": "Shift to a lower gear at the top instead of riding the brakes."
-      },
-      "question": "To avoid wearing out your brakes on a long downhill grade, you should:",
-      "options": [
-        "Ride the brakes the whole way down the hill",
-        "Shift to neutral and coast",
-        "Shift to a lower gear before descending",
-        "Turn off the engine"
-      ],
-      "answer": 2,
-      "explanation": "Use a lower gear instead of the brake pedal to control speed on a long hill or steep grade. It's best to shift to the lower gear at the top, before you descend."
-    },
-    {
       "id": "emg_24",
       "category": "emergencies_weather",
       "source": "Ch. 4 — Gas Pedal Sticks (p. 75)",
@@ -4026,6 +4376,24 @@
       "explanation": "Reduce speed gradually. With ABS, use firm, steady pressure on the brake pedal — don't pump. Without ABS, pump the brakes gently to slow the vehicle."
     },
     {
+      "id": "emg_29",
+      "category": "emergencies_weather",
+      "source": "Ch. 4 — Rain (p. 72)",
+      "flashcard": {
+        "front": "When should you never use cruise control, and why?",
+        "back": "When it's raining or has been raining — turning it off could take too long if you hydroplane."
+      },
+      "question": "When should you never use cruise control?",
+      "options": [
+        "When it's raining or has been raining",
+        "On long, straight interstate stretches",
+        "When traffic is light and steady",
+        "At speeds above 40 mph"
+      ],
+      "answer": 0,
+      "explanation": "Never use cruise control when it is raining or after it has been raining. If you start to hydroplane, the time it takes to turn off cruise control could mean the difference between keeping and losing control."
+    },
+    {
       "id": "veh_01",
       "category": "vehicle_dmv",
       "source": "Ch. 4 — Tires & Tread Depth (pp. 66–67)",
@@ -4048,10 +4416,10 @@
       "category": "vehicle_dmv",
       "source": "Ch. 4 — Seatbelt Law (p. 43)",
       "flashcard": {
-        "front": "Who must wear a seat belt in NC?",
-        "back": "The driver and all passengers, front and back."
+        "front": "NC's general seat belt rule (apart from exemptions)?",
+        "back": "The driver and all passengers in a vehicle manufactured with seat belts, whenever it's moving forward on a street or highway (children in age- and weight-appropriate restraints)."
       },
-      "question": "In North Carolina, who is required to wear a properly fastened safety belt in a motor vehicle manufactured with seat belts?",
+      "question": "Under North Carolina's general seat belt rule (apart from its listed exemptions), who must wear a properly fastened seat belt when a vehicle manufactured with belts is moving forward on a street or highway?",
       "options": [
         "The driver and front-seat passengers only",
         "The driver and passengers under 18 only",
@@ -4059,7 +4427,7 @@
         "The driver and all passengers"
       ],
       "answer": 3,
-      "explanation": "The driver and all passengers in motor vehicles manufactured with seat belts must have them properly fastened whenever the vehicle is in forward motion on a street or highway—even when equipped with airbags (and lap belts must still be worn with automatic shoulder harnesses)."
+      "explanation": "Apart from the listed exemptions, the driver and all passengers in motor vehicles manufactured with seat belts must have them properly fastened whenever the vehicle is moving forward on a street or highway—even when it has air bags (and lap belts must still be worn with automatic shoulder harnesses)."
     },
     {
       "id": "veh_03",
@@ -4067,9 +4435,9 @@
       "source": "Ch. 4 — Child Passenger Safety (pp. 44–45)",
       "flashcard": {
         "front": "Which children must ride in a weight-appropriate child restraint?",
-        "back": "Children under age 8 AND under 80 pounds."
+        "back": "Generally under age 8 AND under 80 pounds (a properly fitted lap belt is allowed for 40–80 lbs if no lap-and-shoulder seat is available)."
       },
-      "question": "Under North Carolina's child passenger safety rules, a weight-appropriate child passenger restraint system is required for any child who is:",
+      "question": "Under North Carolina law, below what age and weight must a child generally ride in a weight-appropriate child restraint?",
       "options": [
         "Under age 4 and under 40 pounds",
         "Under age 6 and under 60 pounds",
@@ -4077,7 +4445,7 @@
         "Under age 8 and under 60 pounds"
       ],
       "answer": 2,
-      "explanation": "Children under age 8 AND weighing less than 80 lbs must ride in a weight-appropriate child restraint; children under age 5 AND under 40 lbs must ride in a rear seat if an active passenger front airbag is present (unless the seat is designed for an airbag); and children 12 and under should sit in the rear seat."
+      "explanation": "A child under age 8 AND weighing less than 80 lbs must be secured in a weight-appropriate child restraint. If no seating position with a lap and shoulder belt is available, a child under 8 weighing 40–80 lbs may use a properly fitted lap belt. If the vehicle has a rear seat and an active front passenger air bag, a child under 5 and under 40 lbs must ride in the rear seat unless the restraint is designed for use with an air bag."
     },
     {
       "id": "veh_04",
@@ -4085,7 +4453,7 @@
       "source": "Ch. 7 — Continuous Liability Insurance (p. 99)",
       "flashcard": {
         "front": "Does NC give a grace period if your liability insurance lapses?",
-        "back": "No. A lapse brings a civil penalty and can revoke the plate for 30 days — turn in the plate before canceling."
+        "back": "No. A lapse can bring a fine or penalty and a 30-day plate revocation — turn in the plate before canceling."
       },
       "question": "What happens if auto liability insurance lapses on a registered North Carolina vehicle while the license plate is still active?",
       "options": [
@@ -4095,25 +4463,25 @@
         "Nothing happens unless you are stopped by police"
       ],
       "answer": 1,
-      "explanation": "North Carolina has no grace period for liability insurance: any lapse results in a civil fine/penalty and a 30-day plate revocation, so the plate must be surrendered before canceling insurance."
+      "explanation": "North Carolina has no grace period for liability insurance. A lapse could bring a fine or penalty and a 30-day plate revocation, so surrender the plate before canceling insurance."
     },
     {
       "id": "veh_05",
       "category": "vehicle_dmv",
-      "source": "Ch. 7 — Vehicle Inspections & Exemptions (pp. 99, 101–102)",
+      "source": "Ch. 7 — Vehicle Inspections & Exemptions (p. 101)",
       "flashcard": {
-        "front": "When can you get your annual inspection?",
-        "back": "Within 90 days before your registration expires."
+        "front": "How early can you get your annual inspection?",
+        "back": "Up to 90 days before your registration expires."
       },
-      "question": "When can the annual vehicle inspection be done?",
+      "question": "How early before registration expires can the annual inspection be done?",
       "options": [
-        "Within 90 days before registration expires",
-        "Within 30 days before registration expires",
+        "Up to 90 days before",
+        "Up to 30 days before",
         "Any time during the registration year",
-        "Within 30 days after registration expires"
+        "Only after it has expired"
       ],
       "answer": 0,
-      "explanation": "Inspection must be completed within the 90 days before registration expiration (p. 99). A failed vehicle gets 60 days for a free re-inspection at the same station (p. 102). In the 19 counties that require emissions testing, vehicles within the three most recent model years and under 70,000 miles get a safety-only inspection (pp. 101–102)."
+      "explanation": "Inspections may be performed up to 90 days before the registration expires. A vehicle that fails can be re-inspected at the same station within 60 days without another fee. A light-duty, gasoline-powered vehicle in one of the 19 emissions counties may be exempt from emissions testing: within the three most recent model years and under 70,000 miles, it gets a safety-only inspection."
     },
     {
       "id": "veh_06",
@@ -4121,9 +4489,9 @@
       "source": "Ch. 1 & 7 — Address or Name Change (pp. 28, 98)",
       "flashcard": {
         "front": "After changing your address or name, how long do you have to notify NCDMV?",
-        "back": "60 days (and get a duplicate license)."
+        "back": "60 days after a move or name change (an address change from government action, without moving, doesn't count)."
       },
-      "question": "If you change your North Carolina address or legal name, you must notify NCDMV and apply for an updated card within:",
+      "question": "After moving to a new address or changing your legal name, you must notify NCDMV and get an updated card within:",
       "options": [
         "10 days",
         "30 days",
@@ -4131,7 +4499,7 @@
         "60 days"
       ],
       "answer": 3,
-      "explanation": "You must notify NCDMV and obtain a duplicate license/card within 60 days of any address or name change."
+      "explanation": "You must notify NCDMV and obtain a duplicate license/card within 60 days of an address or name change. If you don't move but your address changes because of a governmental action, you aren't in violation."
     },
     {
       "id": "veh_07",
@@ -4141,7 +4509,7 @@
         "front": "A horn must be audible for at least how far?",
         "back": "200 feet."
       },
-      "question": "Under the NC Driver Handbook's equipment standards, a vehicle's horn must be in good working order and audible for at least:",
+      "question": "A vehicle's horn must be in good working order and audible from a minimum distance of:",
       "options": [
         "100 feet",
         "300 feet",
@@ -4167,7 +4535,7 @@
         "It is visible as blue exhaust smoke"
       ],
       "answer": 1,
-      "explanation": "Carbon monoxide is invisible, odorless, tasteless, and deadly—watch for muffler/exhaust leaks or snow blocking the tailpipe (p. 46) and keep a window open about 1 inch while traveling (p. 67)."
+      "explanation": "Carbon monoxide is invisible, odorless, tasteless, and deadly. Make sure snow isn't blocking the tailpipe (p. 46), have muffler and exhaust leaks fixed, and keep a window open about 1 inch while traveling (p. 67)."
     },
     {
       "id": "veh_09",
@@ -4188,24 +4556,6 @@
       "explanation": "Always carry a valid license when driving, keep the vehicle registration card inside the vehicle at all times, and do not use plastic license plate covers (prohibited under G.S. 20-63g)."
     },
     {
-      "id": "veh_10",
-      "category": "vehicle_dmv",
-      "source": "Ch. 7 — Minimum Liability Insurance Limits (p. 99)",
-      "flashcard": {
-        "front": "NC minimum liability limits (one person / all injuries / property)?",
-        "back": "$30,000 / $60,000 / $25,000."
-      },
-      "question": "What are North Carolina's minimum mandatory auto liability insurance coverage limits for a passenger vehicle?",
-      "options": [
-        "$25,000 / $50,000 / $15,000",
-        "$30,000 / $60,000 / $50,000",
-        "$50,000 / $100,000 / $25,000",
-        "$30,000 / $60,000 / $25,000"
-      ],
-      "answer": 3,
-      "explanation": "North Carolina requires minimum liability coverage of $30,000 for one person injured/killed, $60,000 for all personal injuries in a crash, and $25,000 for property damage ($750,000 for commercial motor vehicles)."
-    },
-    {
       "id": "veh_11",
       "category": "vehicle_dmv",
       "source": "Ch. 4 — Reporting a Crash (p. 78)",
@@ -4213,7 +4563,7 @@
         "front": "When must a crash be reported to law enforcement?",
         "back": "Immediately, if anyone is killed or injured or damage appears to be $1,000 or more."
       },
-      "question": "You must immediately report a crash to law enforcement when anyone is hurt or property damage appears to be at least:",
+      "question": "You must immediately report a crash to law enforcement when anyone is killed or injured, or when total property damage appears to be at least:",
       "options": [
         "$500",
         "$2,500",
@@ -4298,12 +4648,12 @@
     {
       "id": "veh_16",
       "category": "vehicle_dmv",
-      "source": "Ch. 4 — Transporting Children in a Pick-up (p. 45)",
+      "source": "Ch. 4 — Transporting Children in a Pick-up (pp. 45–46)",
       "flashcard": {
         "front": "May children under 16 ride in the open bed of a pickup truck?",
-        "back": "No — NC law prohibits it (with some exemptions)."
+        "back": "Generally no. Exceptions: a supervising adult in the bed, an approved seat belt, an emergency, a parade, or agricultural work."
       },
-      "question": "North Carolina law prohibits children under what age from riding in the open bed of a pickup truck?",
+      "question": "Apart from listed exemptions, North Carolina law prohibits children under what age from riding in the open bed of a pickup truck?",
       "options": [
         "Under 12",
         "Under 16",
@@ -4311,7 +4661,7 @@
         "Under 18"
       ],
       "answer": 1,
-      "explanation": "NC law prohibits children under 16 from riding in the open bed of a pickup truck (an open bed has no permanent overhead restraining construction). The vehicle's operator is responsible, though some exemptions exist."
+      "explanation": "NC law prohibits children under 16 from riding in the open bed of a pickup truck (an open bed has no permanent overhead restraining construction). The exceptions: an adult in the bed supervising the child, an approved seat belt, an emergency, a parade, or agricultural work."
     },
     {
       "id": "veh_17",
@@ -4329,7 +4679,7 @@
         "Only on highways over 45 mph"
       ],
       "answer": 0,
-      "explanation": "All operators and passengers on motorcycles and mopeds must wear a helmet meeting FMVSS 218. A legal helmet has a firm inch-thick foam liner, a manufacturer-installed DOT symbol, and a permanent manufacturer's label."
+      "explanation": "All operators and passengers on motorcycles and mopeds must wear a helmet meeting FMVSS 218. A compliant helmet typically has a firm inner liner of foam about one inch thick, a manufacturer-installed DOT symbol, and a permanent manufacturer's label."
     },
     {
       "id": "veh_18",
@@ -4352,12 +4702,12 @@
     {
       "id": "veh_19",
       "category": "vehicle_dmv",
-      "source": "Ch. 4 — Lights (p. 65)",
+      "source": "Ch. 4 — Lights (pp. 65–66)",
       "flashcard": {
         "front": "How far must taillights be visible? License plate light?",
         "back": "Taillights: red, at least 500 feet. Plate light: white, at least 50 feet."
       },
-      "question": "Taillights must be red and visible for at least:",
+      "question": "Taillights must be red and visible from a minimum distance of:",
       "options": [
         "100 feet",
         "200 feet",
@@ -4365,7 +4715,7 @@
         "1,000 feet"
       ],
       "answer": 2,
-      "explanation": "Taillights must be red and visible for at least 500 feet. A white light must make the license plate visible for at least 50 feet. Brake and turn lights must be visible for at least 100 feet in daylight."
+      "explanation": "Taillights must be red and visible for at least 500 feet, and a white light must make the license plate visible for at least 50 feet (p. 65). On vehicles produced since 1955, brake and turn lights must be visible for at least 100 feet in normal daylight (p. 66)."
     },
     {
       "id": "veh_20",
@@ -4393,7 +4743,7 @@
         "front": "When fully pressed, how far from the floor should the brake pedal stay?",
         "back": "At least one-third of its original distance from the floor."
       },
-      "question": "When fully pressed, the brake pedal should stay at least what distance from the floor?",
+      "question": "When fully pressed, what is the minimum distance the brake pedal should stay from the floor?",
       "options": [
         "One-third of its original distance",
         "One inch",
@@ -4419,7 +4769,7 @@
         "Brake hard and hold steady pressure"
       ],
       "answer": 3,
-      "explanation": "ABS improves stability, steering, and stopping. Brake hard and keep firm, steady pressure. Pumping or releasing the pedal reduces ABS effectiveness."
+      "explanation": "ABS can help improve stability, steering, and stopping. Brake hard and keep firm, steady pressure. Pumping or releasing the pedal reduces ABS effectiveness."
     },
     {
       "id": "veh_23",
@@ -4467,8 +4817,8 @@
       },
       "question": "To help prevent auto theft, you should never:",
       "options": [
-        "Leave the key in an unattended car",
-        "Park under a streetlight overnight",
+        "Leave the key in the ignition of an unattended car",
+        "Park under a bright streetlight when you stop overnight",
         "Lock the doors at night",
         "Park in a garage"
       ],
@@ -4480,10 +4830,10 @@
       "category": "vehicle_dmv",
       "source": "Ch. 4 — Crashes (p. 78)",
       "flashcard": {
-        "front": "After a crash with no injuries on a highway lane, what should you do with drivable cars?",
-        "back": "Move them out of the travel lane onto the shoulder."
+        "front": "Highway crash, no injuries or deaths, car drivable without causing more damage — what do you do?",
+        "back": "Move it out of the travel lane onto the shoulder."
       },
-      "question": "After a crash on a highway with no injuries, if your car can be driven safely you should:",
+      "question": "After a crash on a highway with no injuries or deaths, if your car can be driven safely without causing further damage, you should:",
       "options": [
         "Leave it until police arrive",
         "Drive home and report it later",
@@ -4499,35 +4849,17 @@
       "source": "Ch. 4 — Crashes (p. 77)",
       "flashcard": {
         "front": "Are you liable if you stop to help someone at a crash scene?",
-        "back": "No — the law protects those who render aid, except for intentional wrongdoing."
+        "back": "Generally no — the law protects those who render aid, except for intentional wrongdoing or unruly conduct."
       },
       "question": "If you stop to help at the scene of an accident, the law:",
       "options": [
-        "Makes you responsible for injuries",
-        "Requires you to give a statement",
-        "Protects you from civil liability",
-        "Requires you to stay until dark"
+        "Makes you responsible for any injuries",
+        "Requires you to give a written statement",
+        "Shields you from civil liability, with exceptions",
+        "Requires you to stay at the scene until the police arrive"
       ],
       "answer": 2,
       "explanation": "The law protects people who stop and render aid at an accident scene from civil liability, except for intentional wrongdoing or unruly conduct."
-    },
-    {
-      "id": "veh_28",
-      "category": "vehicle_dmv",
-      "source": "Ch. 7 — Driver Records (p. 96)",
-      "flashcard": {
-        "front": "What form must you complete before getting a copy of your driving record?",
-        "back": "The Driver Privacy Protection Act Request Form (DL-DPPA-I)."
-      },
-      "question": "Before DMV will release a copy of your driving record, you must complete:",
-      "options": [
-        "A new license application",
-        "A Driver Privacy Protection Act form",
-        "A vehicle registration renewal",
-        "A notarized affidavit of residence"
-      ],
-      "answer": 1,
-      "explanation": "The Driver Privacy Protection Act Request Form (DL-DPPA-I) must be completed before your driving record can be obtained. Three- and seven-year records are typically used for insurance and employment; certified records for court."
     },
     {
       "id": "veh_29",
@@ -4535,7 +4867,7 @@
       "source": "Ch. 7 — Vehicle Registration (p. 97)",
       "flashcard": {
         "front": "What do you need before you can title and register a vehicle in NC?",
-        "back": "A North Carolina driver license (with limited exceptions)."
+        "back": "A North Carolina driver license (new residents can use an out-of-state license with an NC Temporary Driving Certificate)."
       },
       "question": "Before titling and registering a vehicle in North Carolina, you generally need:",
       "options": [
@@ -4545,7 +4877,7 @@
         "Two years of driving history"
       ],
       "answer": 0,
-      "explanation": "A North Carolina driver license is required before titling or registering a vehicle (out-of-state licenses are accepted in limited cases, such as active-duty military stationed in NC). Every vehicle owner must register, except for exempt farm and road-construction equipment."
+      "explanation": "A North Carolina driver license is required before titling or registering a vehicle. A new resident moving from out of state uses a valid out-of-state license plus an NC Temporary Driving Certificate (TDC). Every vehicle owner must register, except owners of exempt farm vehicles and exempt road-construction equipment."
     },
     {
       "id": "veh_30",
@@ -4599,25 +4931,7 @@
         "$1,000,000"
       ],
       "answer": 1,
-      "explanation": "Minimum liability coverage is $30,000 for one person's injuries, $60,000 for all injuries in a crash, $25,000 for property damage — and $750,000 for a commercial motor vehicle."
-    },
-    {
-      "id": "veh_33",
-      "category": "vehicle_dmv",
-      "source": "Ch. 7 — Insurance and Financial Responsibility (p. 99)",
-      "flashcard": {
-        "front": "How long does a NC liability insurance policy last, and when does it take effect?",
-        "back": "Six months, effective at 12:01 a.m. on the date of issuance."
-      },
-      "question": "North Carolina liability insurance policies take effect at 12:01 a.m. on the issue date and last:",
-      "options": [
-        "Six months",
-        "One month",
-        "One year",
-        "Two years"
-      ],
-      "answer": 0,
-      "explanation": "Liability policies are effective at 12:01 a.m. on the date of issuance, remain in effect for six months, and expire at 12:01 a.m. six months later. You must keep continuous coverage as long as the vehicle has a valid plate."
+      "explanation": "The handbook lists $750,000 as the minimum liability coverage for a commercial motor vehicle."
     },
     {
       "id": "veh_34",
@@ -4638,24 +4952,6 @@
       "explanation": "To avoid a fine or penalty, surrender a vehicle's valid license plate before the liability insurance terminates or is canceled. North Carolina does not honor insurance grace periods."
     },
     {
-      "id": "veh_35",
-      "category": "vehicle_dmv",
-      "source": "Ch. 7 — Transfer of a Motor Vehicle (p. 100)",
-      "flashcard": {
-        "front": "What makes a vehicle title transfer valid?",
-        "back": "Reassignment signed before a notary public, plus actual delivery of the vehicle."
-      },
-      "question": "For a transfer of vehicle ownership to be valid, the title reassignment must be made:",
-      "options": [
-        "At a DMV office only",
-        "By the buyer's insurance agent",
-        "In front of a notary public",
-        "Within 24 hours of the sale"
-      ],
-      "answer": 2,
-      "explanation": "Transfer ownership using section A on side two of the title. The reassignment must be made in the presence of a notary public, and the vehicle must actually be delivered. A current inspection (within 12 months) is required if a plate will be requested."
-    },
-    {
       "id": "veh_36",
       "category": "vehicle_dmv",
       "source": "Ch. 7 — Transfer of License Plates (p. 100)",
@@ -4666,30 +4962,12 @@
       "question": "You may transfer a license plate to another vehicle if:",
       "options": [
         "The new car is newer than the old one",
-        "It's the same category, owner, and insured",
-        "The plate hasn't expired in 5 years",
+        "Same category, owner, and continuous insurance",
+        "The plate hasn't expired in the last five years",
         "A dealer approves the transfer"
       ],
       "answer": 1,
       "explanation": "License plates can be transferred to another vehicle of the same category if ownership is in the same name and insurance coverage has been continuous."
-    },
-    {
-      "id": "veh_37",
-      "category": "vehicle_dmv",
-      "source": "Ch. 7 — Replacement of Lost Title (p. 100)",
-      "flashcard": {
-        "front": "How long after applying for a duplicate title can DMV issue it?",
-        "back": "No sooner than 15 days after the application and fee are received."
-      },
-      "question": "A duplicate title for a lost certificate cannot be issued until how long after DMV receives the application?",
-      "options": [
-        "15 days",
-        "3 days",
-        "30 days",
-        "60 days"
-      ],
-      "answer": 0,
-      "explanation": "If a title is lost or stolen, apply for a duplicate and pay the fee. DMV cannot issue the duplicate until 15 days after receiving the application and fee. Duplicate registration cards are available for a fee."
     },
     {
       "id": "veh_38",
@@ -4697,9 +4975,9 @@
       "source": "Ch. 7 — Tag & Tax Together (p. 100)",
       "flashcard": {
         "front": "What does Tag & Tax Together require?",
-        "back": "Paying registration renewal and vehicle property tax together, in full, in one payment."
+        "back": "For most vehicles (mopeds and a few other types are exempt): pay registration renewal and vehicle property tax together, in full, in one payment."
       },
-      "question": "Under Tag & Tax Together, to renew a vehicle's registration you must:",
+      "question": "Under Tag & Tax Together, to renew an ordinary passenger car's registration you must:",
       "options": [
         "Pay property tax at the county office later",
         "Pay only the inspection fee",
@@ -4714,10 +4992,10 @@
       "category": "vehicle_dmv",
       "source": "Ch. 7 — Vehicle Emissions & Safety Inspection (p. 101)",
       "flashcard": {
-        "front": "How often must NC-registered vehicles be inspected?",
+        "front": "How often must NC-registered motor vehicles be inspected?",
         "back": "Every year, before registration renewal."
       },
-      "question": "Vehicles registered in North Carolina must be inspected:",
+      "question": "Motor vehicles registered in North Carolina must be inspected:",
       "options": [
         "Every two years",
         "Only when sold",
@@ -4735,7 +5013,7 @@
         "front": "What's the minimum allowed light transmittance for after-factory window tint?",
         "back": "No less than 35% (and a $10 inspection fee applies)."
       },
-      "question": "Aftermarket window tint must allow at least what percentage of light through?",
+      "question": "What is the lowest light transmittance allowed for aftermarket window tint?",
       "options": [
         "10%",
         "35%",
@@ -4744,6 +5022,78 @@
       ],
       "answer": 1,
       "explanation": "Vehicles with after-factory window tinting pay an extra $10 at inspection. Tinted windows must have light transmittance of no less than 35%."
+    },
+    {
+      "id": "veh_41",
+      "category": "vehicle_dmv",
+      "source": "Ch. 4 — Child Passenger Safety (p. 44)",
+      "flashcard": {
+        "front": "Active front passenger air bag and a rear seat: where must a child under 5 and under 40 lbs ride?",
+        "back": "Properly secured in the rear seat, unless the child restraint is designed for use with a front air bag."
+      },
+      "question": "A vehicle has a rear seat and an active front passenger air bag. A child under 5 who weighs less than 40 pounds must:",
+      "options": [
+        "Be properly secured in back unless the child seat is made for a front air bag",
+        "Ride in front so the driver can watch them",
+        "Ride in front with the seat pushed all the way back from the dash",
+        "Ride anywhere, as long as a seat belt is used"
+      ],
+      "answer": 0,
+      "explanation": "If the vehicle has an active passenger-side front air bag and a rear seat, a child under age 5 and weighing less than 40 pounds must be properly secured in the rear seat unless the child restraint system is designed for use with a front air bag."
+    },
+    {
+      "id": "veh_42",
+      "category": "vehicle_dmv",
+      "source": "Ch. 4 — Crashes (p. 78)",
+      "flashcard": {
+        "front": "You're involved in a crash. What must you do first?",
+        "back": "Stop immediately, then prevent further crashes, help the injured, and make sure police are told."
+      },
+      "question": "If you are involved in a crash, the law requires you to first:",
+      "options": [
+        "Stop your vehicle immediately",
+        "Drive to the nearest police station",
+        "Call your insurance company",
+        "Leave if no one appears hurt"
+      ],
+      "answer": 0,
+      "explanation": "If you're involved in a crash you must stop immediately; not stopping violates the law. Take precautions to prevent further crashes, help anyone injured, and try to make sure a law enforcement officer is told right away."
+    },
+    {
+      "id": "veh_43",
+      "category": "vehicle_dmv",
+      "source": "Ch. 4 — Lights (p. 66)",
+      "flashcard": {
+        "front": "How far must brake lights and turn signals be visible in daylight?",
+        "back": "At least 100 feet (vehicles produced since 1955)."
+      },
+      "question": "On motor vehicles produced since 1955, brake lights and turn signals must be visible in normal daylight from a minimum distance of:",
+      "options": [
+        "50 feet",
+        "100 feet",
+        "200 feet",
+        "500 feet"
+      ],
+      "answer": 1,
+      "explanation": "All motor vehicles produced since 1955 must have red or amber lights that come on with the brakes or turn signals, visible for at least 100 feet in normal daylight. They may be combined with the taillights or separate."
+    },
+    {
+      "id": "veh_44",
+      "category": "vehicle_dmv",
+      "source": "Ch. 4 — Seatbelt Law (p. 43)",
+      "flashcard": {
+        "front": "Name one seat belt exemption in NC.",
+        "back": "e.g., a noncommercial driver or occupant whose medical or physical condition prevents proper restraint by a seat belt."
+      },
+      "question": "Which of these is an exemption to North Carolina's seat belt law?",
+      "options": [
+        "A noncommercial vehicle occupant whose medical condition prevents proper belt use",
+        "Any passenger riding in the back seat of a car on a short trip",
+        "A driver traveling under 35 mph on local streets close to home",
+        "Any adult whose vehicle is equipped with front and side air bags"
+      ],
+      "answer": 0,
+      "explanation": "Exemptions include a driver or occupant of a noncommercial vehicle with a medical or physical condition that prevents proper restraint, rural mail carriers and newspaper carriers on their routes, delivery drivers stopping often at no more than 20 mph between stops, and vehicles not required to have seat belts. Air bags never replace seat belts."
     }
   ]
 }

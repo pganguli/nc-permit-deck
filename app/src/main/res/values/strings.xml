@@ -95,8 +95,8 @@
     <string name="exam_knowledge_title">Practice knowledge test</string>
     <!-- Quantity is the question count; topics are always several. -->
     <plurals name="exam_knowledge_details">
-        <item quantity="one">%1$d question across all %2$d topics · %3$d:00 timer · no feedback until you submit. The app\'s practice target is %4$d%%; the handbook doesn\'t publish a pass mark.</item>
-        <item quantity="other">%1$d questions across all %2$d topics · %3$d:00 timer · no feedback until you submit. The app\'s practice target is %4$d%%; the handbook doesn\'t publish a pass mark.</item>
+        <item quantity="one">%1$d question across all %2$d topics · %3$d:00 timer · no feedback until you submit. The length, timer, and %4$d%% target are practice settings; the handbook doesn\'t publish the real test\'s.</item>
+        <item quantity="other">%1$d questions across all %2$d topics · %3$d:00 timer · no feedback until you submit. The length, timer, and %4$d%% target are practice settings; the handbook doesn\'t publish the real test\'s.</item>
     </plurals>
     <string name="exam_start_test">Start test</string>
     <string name="exam_signs_title">Practice signs test</string>

@@ -211,9 +211,9 @@ class PermitDomainTest {
     assertTrue(childQ.options()[childQ.correctIndex].contains("Under age 8 and under 80 pounds"))
 
     // Ch. 7, p. 99: Minimum liability limits 30k/60k/25k
-    val insQ = byId.getValue("us-nc/veh_10")
-    assertTrue(insQ.handbookSection.contains("p. 99"))
-    assertTrue(insQ.options()[insQ.correctIndex].contains("$30,000"))
+    // The handbook's insurance limits are out of date (NCDMV raised them for policies issued or
+    // renewed after July 1, 2025), so the bank has no question on the dollar limits.
+    assertFalse(byId.values.any { it.explanation.contains("$30,000") || it.flashcardAnswer.contains("$30,000") })
 
     // Ch. 1, pp. 12–13: Under-18 phone exception only regarding an emergency situation
     val phoneQ = byId.getValue("us-nc/lic_10")
