@@ -75,6 +75,26 @@ enum class TrafficSignType(val label: String, val shapeAndColor: String) {
     label = "Destination & Distance Guide",
     shapeAndColor = "White lettering on green rectangle",
   ),
+  STOP_AHEAD(
+    label = "Stop Ahead",
+    shapeAndColor = "Yellow diamond with an arrow pointing to a red stop symbol",
+  ),
+  SIGNAL_AHEAD(
+    label = "Signal Ahead",
+    shapeAndColor = "Yellow diamond with a traffic light symbol",
+  ),
+  WARNING_RIGHT_TURN(
+    label = "Right Turn",
+    shapeAndColor = "Yellow diamond with a right-angle arrow turning right",
+  ),
+  CROSS_ROAD(
+    label = "Cross Road",
+    shapeAndColor = "Yellow diamond with a plus-shaped intersection symbol",
+  ),
+  SIDE_ROAD(
+    label = "Side Road",
+    shapeAndColor = "Yellow diamond with a road branching off to the right",
+  ),
 }
 
 enum class AnkiRating(val label: String) {

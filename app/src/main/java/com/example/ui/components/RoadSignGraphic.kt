@@ -75,6 +75,11 @@ fun RoadSignGraphic(
           drawDoNotEnter(w, h, stroke, textMeasurer, showTextOnBlankShape)
         TrafficSignType.REGULATORY_RECTANGLE -> drawRegulatoryRect(w, h, stroke, textMeasurer)
         TrafficSignType.GUIDE_GREEN -> drawGuideGreen(w, h, stroke, textMeasurer)
+        TrafficSignType.STOP_AHEAD -> drawStopAheadDiamond(w, h, stroke)
+        TrafficSignType.SIGNAL_AHEAD -> drawSignalAheadDiamond(w, h, stroke)
+        TrafficSignType.WARNING_RIGHT_TURN -> drawRightTurnDiamond(w, h, stroke)
+        TrafficSignType.CROSS_ROAD -> drawCrossRoadDiamond(w, h, stroke)
+        TrafficSignType.SIDE_ROAD -> drawSideRoadDiamond(w, h, stroke)
       }
     }
   }
@@ -413,6 +418,86 @@ private fun DrawScope.drawTwoWayDiamond(w: Float, h: Float, stroke: Float) {
       close()
     }
   drawPath(upHead, SignBlack)
+}
+
+/** Filled triangular arrowhead with its tip at ([tipX], [tipY]), pointing up, right, or down. */
+private fun DrawScope.drawArrowHead(tipX: Float, tipY: Float, size: Float, direction: Char) {
+  val half = size * 0.55f
+  val path =
+    Path().apply {
+      moveTo(tipX, tipY)
+      when (direction) {
+        'u' -> { lineTo(tipX - half, tipY + size); lineTo(tipX + half, tipY + size) }
+        'd' -> { lineTo(tipX - half, tipY - size); lineTo(tipX + half, tipY - size) }
+        else -> { lineTo(tipX - size, tipY - half); lineTo(tipX - size, tipY + half) }
+      }
+      close()
+    }
+  drawPath(path, SignBlack)
+}
+
+private fun DrawScope.drawStopAheadDiamond(w: Float, h: Float, stroke: Float) {
+  drawDiamond(w, h, stroke, SignYellow, SignBlack)
+  // Arrow pointing up from a small red octagon, as in the handbook's "Stop Ahead" sign.
+  drawLine(SignBlack, Offset(w * 0.5f, h * 0.50f), Offset(w * 0.5f, h * 0.33f), strokeWidth = stroke * 1.2f)
+  drawArrowHead(w * 0.5f, h * 0.22f, w * 0.12f, 'u')
+  val r = w * 0.11f
+  val cx = w * 0.5f
+  val cy = h * 0.64f
+  val octagon =
+    Path().apply {
+      for (i in 0 until 8) {
+        val angle = (22.5 + i * 45.0) * PI / 180.0
+        val x = cx + r * cos(angle).toFloat()
+        val y = cy + r * sin(angle).toFloat()
+        if (i == 0) moveTo(x, y) else lineTo(x, y)
+      }
+      close()
+    }
+  drawPath(octagon, SignRed)
+}
+
+private fun DrawScope.drawSignalAheadDiamond(w: Float, h: Float, stroke: Float) {
+  drawDiamond(w, h, stroke, SignYellow, SignBlack)
+  val housingW = w * 0.17f
+  val housingH = h * 0.42f
+  drawRoundRect(
+    SignBlack,
+    topLeft = Offset(w * 0.5f - housingW / 2f, h * 0.5f - housingH / 2f),
+    size = Size(housingW, housingH),
+    cornerRadius = CornerRadius(w * 0.03f),
+  )
+  val lampR = housingW * 0.32f
+  listOf(SignRed to 0.37f, SignYellow to 0.5f, SignGreen to 0.63f).forEach { (color, y) ->
+    drawCircle(color, radius = lampR, center = Offset(w * 0.5f, h * y))
+  }
+}
+
+private fun DrawScope.drawRightTurnDiamond(w: Float, h: Float, stroke: Float) {
+  drawDiamond(w, h, stroke, SignYellow, SignBlack)
+  // A sharp right angle, unlike the smooth arc of the curve sign.
+  val path =
+    Path().apply {
+      moveTo(w * 0.40f, h * 0.72f)
+      lineTo(w * 0.40f, h * 0.42f)
+      lineTo(w * 0.58f, h * 0.42f)
+    }
+  drawPath(path, SignBlack, style = Stroke(width = stroke * 1.4f, join = StrokeJoin.Miter))
+  drawArrowHead(w * 0.72f, h * 0.42f, w * 0.14f, 'r')
+}
+
+private fun DrawScope.drawCrossRoadDiamond(w: Float, h: Float, stroke: Float) {
+  drawDiamond(w, h, stroke, SignYellow, SignBlack)
+  val thick = stroke * 1.7f
+  drawLine(SignBlack, Offset(w * 0.5f, h * 0.24f), Offset(w * 0.5f, h * 0.76f), strokeWidth = thick)
+  drawLine(SignBlack, Offset(w * 0.24f, h * 0.5f), Offset(w * 0.76f, h * 0.5f), strokeWidth = thick)
+}
+
+private fun DrawScope.drawSideRoadDiamond(w: Float, h: Float, stroke: Float) {
+  drawDiamond(w, h, stroke, SignYellow, SignBlack)
+  val thick = stroke * 1.7f
+  drawLine(SignBlack, Offset(w * 0.46f, h * 0.24f), Offset(w * 0.46f, h * 0.76f), strokeWidth = thick)
+  drawLine(SignBlack, Offset(w * 0.46f, h * 0.5f), Offset(w * 0.74f, h * 0.5f), strokeWidth = thick)
 }
 
 private fun DrawScope.drawDoNotEnter(

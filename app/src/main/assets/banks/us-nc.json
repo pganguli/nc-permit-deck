@@ -141,6 +141,26 @@
     "GUIDE_GREEN": {
       "meaning": "Provides directional, destination, and distance information (Ch. 5, p. 85).",
       "shortMeaning": "Directions and distances"
+    },
+    "STOP_AHEAD": {
+      "meaning": "A stop sign is ahead, placed far in advance when a curve or other object blocks your view of it; be ready to stop (Ch. 5, pp. 84, 87).",
+      "shortMeaning": "Stop sign ahead"
+    },
+    "SIGNAL_AHEAD": {
+      "meaning": "A traffic signal is ahead; be prepared to stop (Ch. 5, p. 87).",
+      "shortMeaning": "Traffic signal ahead"
+    },
+    "WARNING_RIGHT_TURN": {
+      "meaning": "A sharp right turn is ahead; slow down well before it. A smoothly curving arrow would instead mean a curve (Ch. 5, p. 87).",
+      "shortMeaning": "Sharp right turn ahead"
+    },
+    "CROSS_ROAD": {
+      "meaning": "A crossroad is ahead: another road crosses yours at an intersection; watch for cross traffic (Ch. 5, p. 87).",
+      "shortMeaning": "Crossroad ahead"
+    },
+    "SIDE_ROAD": {
+      "meaning": "A side road joins from the right ahead; watch for vehicles entering (Ch. 5, p. 87).",
+      "shortMeaning": "Side road ahead"
     }
   },
   "questions": [
