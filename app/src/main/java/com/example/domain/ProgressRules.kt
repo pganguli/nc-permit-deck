@@ -47,9 +47,12 @@ fun startOfLocalDay(nowMillis: Long, timeZone: TimeZone = TimeZone.getDefault())
     }
     .timeInMillis
 
-/** New flashcards the learner may still start today, given everything studied so far. */
-fun newCardsAllowedToday(all: List<CardProgressEntity?>, nowMillis: Long): Int {
+/**
+ * New flashcards the learner may still start today, given everything studied so far.
+ * [extraToday] is any additional allowance the learner unlocked by choosing to study ahead.
+ */
+fun newCardsAllowedToday(all: List<CardProgressEntity?>, nowMillis: Long, extraToday: Int = 0): Int {
   val dayStart = startOfLocalDay(nowMillis)
   val introducedToday = all.count { it != null && it.firstReviewedAt >= dayStart }
-  return (NEW_CARDS_PER_DAY - introducedToday).coerceAtLeast(0)
+  return (NEW_CARDS_PER_DAY + extraToday - introducedToday).coerceAtLeast(0)
 }

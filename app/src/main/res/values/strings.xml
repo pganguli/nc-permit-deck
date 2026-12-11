@@ -71,8 +71,12 @@
     <string name="study_nothing_due">Nothing due in %1$s right now.</string>
     <string name="study_your_deck">your deck</string>
     <plurals name="study_new_limit_reached">
-        <item quantity="one">You\'ve started today\'s %1$d new cards. %2$d more card unlocks tomorrow.</item>
-        <item quantity="other">You\'ve started today\'s %1$d new cards. %2$d more cards unlock over the coming days.</item>
+        <item quantity="one">You\'ve started today\'s %1$d new cards. %2$d more card unlocks tomorrow, or study ahead now.</item>
+        <item quantity="other">You\'ve started today\'s %1$d new cards. %2$d more cards unlock over the coming days, or study ahead now.</item>
+    </plurals>
+    <plurals name="study_learn_more">
+        <item quantity="one">Study ahead: learn %d more new card</item>
+        <item quantity="other">Study ahead: learn %d more new cards</item>
     </plurals>
     <string name="study_practice_all">Practice all cards</string>
     <string name="study_back_to_all">Back to all topics</string>

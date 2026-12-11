@@ -181,6 +181,34 @@ class PermitViewModelAndLogicTest {
     }
 
   @Test
+  fun studyViewModel_studyAheadUnlocksAnotherBatchOfNewCards() =
+    runTest(testDispatcher) {
+      val repo = PermitRepository(FakePermitDao())
+      val clock = 10 * FsrsScheduler.MILLIS_PER_DAY
+      val vm = StudyViewModel(repo, nowMillisProvider = { clock }, random = Random(3))
+      advanceUntilIdle()
+
+      val firstBatch = vm.uiState.value.queue.map { it.question.id }
+      repeat(firstBatch.size) {
+        vm.flipCard()
+        vm.rateCard(AnkiRating.GOOD)
+      }
+      advanceUntilIdle()
+      assertTrue(vm.uiState.value.isSessionComplete)
+      vm.refreshIfSessionComplete()
+      advanceUntilIdle()
+      assertTrue("Daily limit reached", vm.uiState.value.queue.isEmpty())
+      assertEquals(bankSize - NEW_CARDS_PER_DAY, vm.uiState.value.newCardsHeldBack)
+
+      vm.learnMoreNewCards()
+      advanceUntilIdle()
+      val secondBatch = vm.uiState.value.queue.map { it.question.id }
+      assertEquals(NEW_CARDS_PER_DAY, secondBatch.size)
+      assertTrue("Only never-studied cards", secondBatch.none { it in firstBatch })
+      assertEquals(bankSize - 2 * NEW_CARDS_PER_DAY, vm.uiState.value.newCardsHeldBack)
+    }
+
+  @Test
   fun studyViewModel_limitsNewCardsInterleavesTopicsAndReinsertsAgain() =
     runTest(testDispatcher) {
       val dao = FakePermitDao()

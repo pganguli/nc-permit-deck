@@ -12,7 +12,9 @@ import com.example.domain.isDue
 import com.example.domain.isExamMissedNew
 import com.example.domain.isNew
 import com.example.domain.isReviewDue
+import com.example.domain.NEW_CARDS_PER_DAY
 import com.example.domain.newCardsAllowedToday
+import com.example.domain.startOfLocalDay
 import com.example.model.AnkiRating
 import com.example.model.HandbookCategory
 import kotlin.random.Random
@@ -61,6 +63,10 @@ class StudyViewModel(
   private var loadJob: Job? = null
   private val persistQueue = SerialJobQueue(viewModelScope)
 
+  /** New cards unlocked beyond the daily limit by studying ahead, and the day they apply to. */
+  private var extraNewCards = 0
+  private var extraNewCardsDay = 0L
+
   init {
     loadDeck(category = null, includeAhead = false)
   }
@@ -68,6 +74,19 @@ class StudyViewModel(
   fun selectCategory(category: HandbookCategory?) {
     loadDeck(category = category, includeAhead = false)
   }
+
+  /**
+   * Studies ahead: unlocks another day's batch of new cards now, for learners on a tight deadline.
+   * They're scheduled normally, so tomorrow's reviews grow accordingly.
+   */
+  fun learnMoreNewCards() {
+    extraNewCards = extraNewCardsToday() + NEW_CARDS_PER_DAY
+    extraNewCardsDay = startOfLocalDay(nowMillisProvider())
+    loadDeck(category = _uiState.value.selectedCategory, includeAhead = false)
+  }
+
+  private fun extraNewCardsToday(): Int =
+    if (extraNewCardsDay == startOfLocalDay(nowMillisProvider())) extraNewCards else 0
 
   fun studyAllAhead() {
     loadDeck(category = _uiState.value.selectedCategory, includeAhead = true)
@@ -117,7 +136,7 @@ class StudyViewModel(
             )
         val reviewIds = reviews.map { it.question.id }.toSet()
         // The daily limit counts cards introduced across all topics, not just this one.
-        val allowance = newCardsAllowedToday(all.map { it.progress }, now)
+        val allowance = newCardsAllowedToday(all.map { it.progress }, now, extraNewCardsToday())
         val newCandidates =
           interleaveByCategory(filtered.filter { it.progress.isNew && it.question.id !in reviewIds })
         val newToday = newCandidates.take(allowance)

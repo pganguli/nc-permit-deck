@@ -275,6 +275,7 @@ private fun PermitNavHost(
         onFlipCard = studyViewModel::flipCard,
         onRateCard = studyViewModel::rateCard,
         onStudyAhead = studyViewModel::studyAllAhead,
+        onLearnMoreNew = studyViewModel::learnMoreNewCards,
       )
     }
 

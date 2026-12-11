@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -80,6 +81,7 @@ fun StudyScreen(
   onFlipCard: () -> Unit,
   onRateCard: (AnkiRating) -> Unit,
   onStudyAhead: () -> Unit,
+  onLearnMoreNew: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Column(modifier = modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 14.dp)) {
@@ -114,6 +116,7 @@ fun StudyScreen(
           newCardsHeldBack = uiState.newCardsHeldBack,
           category = uiState.selectedCategory,
           onStudyAhead = onStudyAhead,
+          onLearnMoreNew = onLearnMoreNew,
           onResetFilter = { onSelectCategory(null) },
         )
       }
@@ -335,6 +338,7 @@ private fun SessionCompleteView(
   newCardsHeldBack: Int,
   category: HandbookCategory?,
   onStudyAhead: () -> Unit,
+  onLearnMoreNew: () -> Unit,
   onResetFilter: () -> Unit,
 ) {
   Box(modifier = Modifier.fillMaxSize().padding(12.dp), contentAlignment = Alignment.Center) {
@@ -391,14 +395,34 @@ private fun SessionCompleteView(
           )
         }
         Spacer(modifier = Modifier.height(6.dp))
-        Button(
-          onClick = onStudyAhead,
-          modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("study_ahead_button"),
-          colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
-        ) {
+        if (newCardsHeldBack > 0) {
+          val batch = minOf(newCardsHeldBack, NEW_CARDS_PER_DAY)
+          Button(
+            onClick = onLearnMoreNew,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("study_learn_more_button"),
+            colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
+          ) {
+            Text(pluralStringResource(R.plurals.study_learn_more, batch, batch))
+          }
+        }
+        val practiceAllContent: @Composable RowScope.() -> Unit = {
           Icon(imageVector = Icons.Filled.Refresh, contentDescription = null)
           Spacer(Modifier.width(8.dp))
           Text(stringResource(R.string.study_practice_all))
+        }
+        val practiceAllModifier =
+          Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("study_ahead_button")
+        // "Learn more" is the main study-ahead action when new cards are waiting; cramming every
+        // card is secondary then.
+        if (newCardsHeldBack > 0) {
+          OutlinedButton(onClick = onStudyAhead, modifier = practiceAllModifier, content = practiceAllContent)
+        } else {
+          Button(
+            onClick = onStudyAhead,
+            modifier = practiceAllModifier,
+            colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
+            content = practiceAllContent,
+          )
         }
         if (category != null) {
           OutlinedButton(onClick = onResetFilter, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
