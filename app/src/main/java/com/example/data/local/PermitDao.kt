@@ -13,11 +13,6 @@ interface PermitDao {
   @Query("SELECT * FROM questions ORDER BY category, id")
   fun getAllQuestionsWithProgress(): Flow<List<QuestionWithProgress>>
 
-  @Query("SELECT * FROM questions ORDER BY category, id")
-  suspend fun getAllQuestionsOnce(): List<QuestionEntity>
-
-  @Query("SELECT COUNT(*) FROM questions") suspend fun getQuestionCount(): Int
-
   @Query("SELECT * FROM card_progress WHERE questionId = :questionId")
   suspend fun getProgressForQuestion(questionId: String): CardProgressEntity?
 

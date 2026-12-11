@@ -42,19 +42,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
+import com.example.data.local.ExamAttemptEntity
+import com.example.domain.PASSING_SCORE_PERCENT
+import com.example.domain.isPassingScore
+import com.example.domain.scorePercent
+import com.example.model.CategoryMastery
 import com.example.model.ExamMode
 import com.example.model.HandbookCategory
 import com.example.ui.theme.AgainRed
-import com.example.ui.theme.CarolinaBlue
+import com.example.ui.theme.BrandAccent
 import com.example.ui.theme.GoodGreen
 import com.example.ui.theme.HardAmber
 import com.example.ui.theme.TarHeelNavy
+import com.example.ui.viewmodel.AnkiExportState
 import com.example.ui.viewmodel.ProgressUiState
-import java.text.SimpleDateFormat
+import java.text.DateFormat
 import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,25 +71,26 @@ fun ProgressScreen(
   onDrillCategory: (HandbookCategory) -> Unit,
   onResetProgress: () -> Unit,
   modifier: Modifier = Modifier,
+  exportState: AnkiExportState = AnkiExportState.Idle,
+  onExportToAnki: (() -> Unit)? = null,
 ) {
+  // Hoisted above the loading early-return so dialog/sheet state survives a reload.
+  var showResetDialog by rememberSaveable { mutableStateOf(false) }
+  var selectedCategory by rememberSaveable { mutableStateOf<HandbookCategory?>(null) }
+  val formatter = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT) }
+
   if (uiState.isLoading) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-      CircularProgressIndicator(color = CarolinaBlue)
+      CircularProgressIndicator(color = BrandAccent)
     }
     return
   }
 
-  var showResetDialog by rememberSaveable { mutableStateOf(false) }
-  var selectedCategory by rememberSaveable { mutableStateOf<HandbookCategory?>(null) }
-  val selectedCategoryMastery =
-    selectedCategory?.let { cat -> uiState.categoryMasteries.firstOrNull { it.category == cat } }
-  val formatter = remember { SimpleDateFormat("MMM d, h:mm a", Locale.getDefault()) }
-
   if (showResetDialog) {
     AlertDialog(
       onDismissRequest = { showResetDialog = false },
-      title = { Text("Reset Progress?") },
-      text = { Text("Clears flashcard intervals, weak-topic stats, and mock exam history.") },
+      title = { Text(stringResource(R.string.progress_reset_title)) },
+      text = { Text(stringResource(R.string.progress_reset_body)) },
       confirmButton = {
         Button(
           onClick = {
@@ -91,58 +99,32 @@ fun ProgressScreen(
           },
           colors = ButtonDefaults.buttonColors(containerColor = AgainRed),
         ) {
-          Text("Reset")
+          Text(stringResource(R.string.progress_reset_confirm))
         }
       },
       dismissButton = {
-        TextButton(onClick = { showResetDialog = false }) { Text("Cancel") }
+        TextButton(onClick = { showResetDialog = false }) { Text(stringResource(R.string.action_cancel)) }
       },
     )
   }
 
-  selectedCategoryMastery?.let { mastery ->
-    ModalBottomSheet(onDismissRequest = { selectedCategory = null }) {
-      Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        Text(
-          text = mastery.category.title,
-          style = MaterialTheme.typography.headlineSmall,
-          color = TarHeelNavy,
-        )
-        Text(
-          text =
-            "${mastery.category.handbookChapter} • Mastered ${mastery.masteredCards}/${mastery.totalCards}",
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Button(
-          onClick = {
-            val cat = mastery.category
+  selectedCategory
+    ?.let { cat -> uiState.categoryMasteries.firstOrNull { it.category == cat } }
+    ?.let { mastery ->
+      ModalBottomSheet(onDismissRequest = { selectedCategory = null }) {
+        CategorySheet(
+          mastery = mastery,
+          onStudy = {
             selectedCategory = null
-            onStudyCategory(cat)
+            onStudyCategory(mastery.category)
           },
-          modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
-          colors = ButtonDefaults.buttonColors(containerColor = CarolinaBlue),
-        ) {
-          Text("Study Flashcards")
-        }
-        OutlinedButton(
-          onClick = {
-            val cat = mastery.category
+          onDrill = {
             selectedCategory = null
-            onDrillCategory(cat)
+            onDrillCategory(mastery.category)
           },
-          modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
-        ) {
-          Text("Take 10-Question Drill")
-        }
-        Spacer(modifier = Modifier.height(20.dp))
+        )
       }
     }
-  }
 
   LazyColumn(
     modifier = modifier.fillMaxSize(),
@@ -152,19 +134,18 @@ fun ProgressScreen(
     item {
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-          text = "Progress",
+          text = stringResource(R.string.progress_title),
           style = MaterialTheme.typography.headlineLarge,
           color = TarHeelNavy,
         )
         Text(
-          text = "Tap any topic below to review cards or drill weak areas.",
+          text = stringResource(R.string.progress_subtitle),
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
     }
 
-    // Clean 3-Metric Summary Card
     item {
       OutlinedCard(
         modifier = Modifier.fillMaxWidth(),
@@ -177,31 +158,29 @@ fun ProgressScreen(
           horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
           StatColumn(
-            value = uiState.overallAccuracyPct?.let { "$it%" } ?: "--",
-            label = "Accuracy",
+            value = uiState.overallAccuracyPct?.let { "$it%" } ?: "—",
+            label = stringResource(R.string.progress_stat_accuracy),
           )
           StatColumn(
             value = "${uiState.totalReviewed}/${uiState.totalCards}",
-            label = "Studied",
+            label = stringResource(R.string.progress_stat_studied),
           )
           StatColumn(
             value = "${uiState.weakTopicCount}",
-            label = "Weak Topics",
+            label = stringResource(R.string.progress_stat_weak),
             highlight = uiState.weakTopicCount > 0,
           )
         }
       }
     }
 
-    // Grouped Topic Breakdown (no repetitive per-row button clutter)
     item {
       Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-          text = "Topics (Weakest First)",
+          text = stringResource(R.string.progress_topics_title),
           style = MaterialTheme.typography.titleMedium,
           color = TarHeelNavy,
         )
-
         OutlinedCard(
           modifier = Modifier.fillMaxWidth(),
           shape = MaterialTheme.shapes.large,
@@ -210,86 +189,24 @@ fun ProgressScreen(
         ) {
           Column {
             uiState.categoryMasteries.forEachIndexed { index, mastery ->
-              if (index > 0) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
-              }
-              Column(
-                modifier =
-                  Modifier.fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clickable { selectedCategory = mastery.category }
-                    .padding(horizontal = 16.dp, vertical = 14.dp)
-                    .testTag("progress_category_${mastery.category.name}"),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-              ) {
-                Row(
-                  modifier = Modifier.fillMaxWidth(),
-                  horizontalArrangement = Arrangement.SpaceBetween,
-                  verticalAlignment = Alignment.CenterVertically,
-                ) {
-                  Text(
-                    text = mastery.category.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
-                  )
-                  Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                  ) {
-                    Text(
-                      text =
-                        when {
-                          mastery.needsAttention ->
-                            "Needs focus (${mastery.accuracyPct ?: mastery.masteryPct}%)"
-                          mastery.accuracyPct != null -> "${mastery.accuracyPct}%"
-                          else -> "${mastery.masteryPct}%"
-                        },
-                      style = MaterialTheme.typography.labelMedium,
-                      color =
-                        when {
-                          mastery.needsAttention -> HardAmber
-                          mastery.masteryPct >= 80 -> GoodGreen
-                          else -> CarolinaBlue
-                        },
-                    )
-                    Icon(
-                      imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                      contentDescription = "Options for ${mastery.category.title}",
-                      tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                  }
-                }
-                LinearProgressIndicator(
-                  progress = { mastery.masteryPct / 100f },
-                  modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
-                  color =
-                    when {
-                      mastery.needsAttention -> HardAmber
-                      mastery.masteryPct >= 80 -> GoodGreen
-                      else -> CarolinaBlue
-                    },
-                  trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                )
-              }
+              if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+              TopicRow(mastery) { selectedCategory = mastery.category }
             }
           }
         }
       }
     }
 
-    // Recent Mock Exams
     item {
       Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-          text = "Recent Mock Exams",
+          text = stringResource(R.string.progress_recent_title),
           style = MaterialTheme.typography.titleMedium,
           color = TarHeelNavy,
         )
-
         if (uiState.examAttempts.isEmpty()) {
           Text(
-            text = "No mock exams completed yet.",
+            text = stringResource(R.string.progress_no_exams),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -298,53 +215,21 @@ fun ProgressScreen(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            colors =
-              CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+            colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
           ) {
             Column {
               uiState.examAttempts.take(5).forEachIndexed { index, attempt ->
-                if (index > 0) {
-                  HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
-                }
-                val pct =
-                  if (attempt.totalQuestions > 0) (attempt.correctCount * 100) / attempt.totalQuestions
-                  else 0
-                val passed =
-                  attempt.totalQuestions > 0 && (attempt.correctCount * 100) >= (attempt.totalQuestions * 80)
-                Row(
-                  modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                  horizontalArrangement = Arrangement.SpaceBetween,
-                  verticalAlignment = Alignment.CenterVertically,
-                ) {
-                  Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                      text =
-                        when (attempt.mode) {
-                          ExamMode.OFFICIAL_25 -> "Official 25-Q Exam"
-                          ExamMode.WEAK_TOPIC_DRILL -> "Weak-Topic Drill"
-                          ExamMode.CATEGORY_DRILL ->
-                            "Drill: ${attempt.categoryFilter?.shortTitle ?: "Topic"}"
-                        },
-                      style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                      text = formatter.format(Date(attempt.timestamp)),
-                      style = MaterialTheme.typography.bodySmall,
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                  }
-                  Text(
-                    text = "${attempt.correctCount}/${attempt.totalQuestions} ($pct%)",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (passed) GoodGreen else AgainRed,
-                    fontWeight = FontWeight.Bold,
-                  )
-                }
+                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                AttemptRow(attempt, formatter.format(Date(attempt.timestamp)))
               }
             }
           }
         }
       }
+    }
+
+    if (onExportToAnki != null) {
+      item { AnkiExportCard(exportState = exportState, onExport = onExportToAnki) }
     }
 
     item {
@@ -353,7 +238,7 @@ fun ProgressScreen(
           onClick = { showResetDialog = true },
           modifier = Modifier.heightIn(min = 48.dp).testTag("reset_progress_button"),
         ) {
-          Text("Reset All Progress", color = AgainRed)
+          Text(stringResource(R.string.progress_reset_all), color = AgainRed)
         }
       }
     }
@@ -361,11 +246,178 @@ fun ProgressScreen(
 }
 
 @Composable
-private fun StatColumn(
-  value: String,
-  label: String,
-  highlight: Boolean = false,
-) {
+private fun AnkiExportCard(exportState: AnkiExportState, onExport: () -> Unit) {
+  OutlinedCard(
+    modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.large,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+  ) {
+    Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      Text(
+        text = stringResource(R.string.progress_export_title),
+        style = MaterialTheme.typography.titleMedium,
+        color = TarHeelNavy,
+      )
+      Text(
+        text = stringResource(R.string.progress_export_body),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      if (exportState == AnkiExportState.Failed) {
+        Text(
+          text = stringResource(R.string.progress_export_failed),
+          style = MaterialTheme.typography.bodySmall,
+          color = AgainRed,
+        )
+      }
+      OutlinedButton(
+        onClick = onExport,
+        enabled = exportState != AnkiExportState.Working,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("export_anki_button"),
+      ) {
+        Text(
+          stringResource(
+            if (exportState == AnkiExportState.Working) R.string.progress_export_working
+            else R.string.progress_export_action
+          )
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun CategorySheet(mastery: CategoryMastery, onStudy: () -> Unit, onDrill: () -> Unit) {
+  Column(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    Text(text = mastery.category.title, style = MaterialTheme.typography.headlineSmall, color = TarHeelNavy)
+    Text(
+      text =
+        stringResource(
+          R.string.progress_sheet_summary,
+          mastery.category.handbookChapter,
+          mastery.masteredCards,
+          mastery.totalCards,
+        ),
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Spacer(modifier = Modifier.height(4.dp))
+    Button(
+      onClick = onStudy,
+      modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+      colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
+    ) {
+      Text(stringResource(R.string.home_study_flashcards))
+    }
+    OutlinedButton(onClick = onDrill, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
+      Text(stringResource(R.string.progress_take_drill))
+    }
+    Spacer(modifier = Modifier.height(20.dp))
+  }
+}
+
+@Composable
+private fun TopicRow(mastery: CategoryMastery, onClick: () -> Unit) {
+  val color =
+    when {
+      mastery.needsAttention -> HardAmber
+      mastery.masteryPct >= PASSING_SCORE_PERCENT -> GoodGreen
+      else -> BrandAccent
+    }
+  Column(
+    modifier =
+      Modifier.fillMaxWidth()
+        .heightIn(min = 48.dp)
+        .clickable(onClick = onClick)
+        .padding(horizontal = 16.dp, vertical = 14.dp)
+        .testTag("progress_category_${mastery.category.name}"),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = mastery.category.title,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.weight(1f),
+      )
+      Text(
+        text =
+          when {
+            mastery.needsAttention ->
+              stringResource(R.string.progress_needs_focus, mastery.accuracyPct ?: mastery.masteryPct)
+            mastery.accuracyPct != null -> stringResource(R.string.progress_exam_accuracy, mastery.accuracyPct)
+            else -> stringResource(R.string.progress_memory, mastery.masteryPct)
+          },
+        style = MaterialTheme.typography.labelMedium,
+        color = color,
+      )
+      Icon(
+        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    LinearProgressIndicator(
+      progress = { mastery.masteryPct / 100f },
+      modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
+      color = color,
+      trackColor = MaterialTheme.colorScheme.surfaceVariant,
+    )
+  }
+}
+
+@Composable
+private fun AttemptRow(attempt: ExamAttemptEntity, dateText: String) {
+  val pct = scorePercent(attempt.correctCount, attempt.totalQuestions)
+  val passed = isPassingScore(attempt.correctCount, attempt.totalQuestions)
+  Row(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        text =
+          when (attempt.mode) {
+            ExamMode.OFFICIAL_25 -> stringResource(R.string.mode_knowledge_test)
+            ExamMode.SIGNS_TEST -> stringResource(R.string.mode_signs_test)
+            ExamMode.WEAK_TOPIC_DRILL -> stringResource(R.string.mode_weak_drill)
+            ExamMode.CATEGORY_DRILL ->
+              stringResource(
+                R.string.mode_topic_drill,
+                attempt.categoryFilter?.shortTitle ?: stringResource(R.string.mode_topic_fallback),
+              )
+          },
+        style = MaterialTheme.typography.titleSmall,
+      )
+      Text(
+        text =
+          if (attempt.answeredCount < attempt.totalQuestions)
+            stringResource(R.string.progress_attempt_partial, dateText, attempt.answeredCount, attempt.totalQuestions)
+          else dateText,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    Text(
+      text = stringResource(R.string.exam_score, attempt.correctCount, attempt.totalQuestions, pct),
+      style = MaterialTheme.typography.labelLarge,
+      color = if (passed) GoodGreen else AgainRed,
+      fontWeight = FontWeight.Bold,
+    )
+  }
+}
+
+@Composable
+private fun StatColumn(value: String, label: String, highlight: Boolean = false) {
   Column(horizontalAlignment = Alignment.CenterHorizontally) {
     Text(
       text = value,
@@ -373,10 +425,6 @@ private fun StatColumn(
       color = if (highlight) HardAmber else TarHeelNavy,
       fontWeight = FontWeight.Bold,
     )
-    Text(
-      text = label,
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    Text(text = label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
   }
 }

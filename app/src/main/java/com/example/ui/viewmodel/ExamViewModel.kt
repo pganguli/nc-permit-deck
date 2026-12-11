@@ -6,8 +6,11 @@ import com.example.data.PermitRepository
 import com.example.data.local.ExamAttemptEntity
 import com.example.data.local.QuestionEntity
 import com.example.domain.ExamGenerator
+import com.example.domain.isPassingScore
+import com.example.domain.scorePercent
 import com.example.model.ExamMode
 import com.example.model.HandbookCategory
+import kotlin.random.Random
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,8 +18,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+
+private const val OFFICIAL_DURATION_SECONDS = 30 * 60
+private const val DRILL_DURATION_SECONDS = 10 * 60
+private const val TIMER_TICK_MS = 500L
+private const val NANOS_PER_SECOND = 1_000_000_000L
 
 enum class ExamPhase {
   LOBBY,
@@ -30,7 +37,7 @@ data class ExamCategoryStat(
   val correct: Int,
 ) {
   val pct: Int
-    get() = if (total == 0) 0 else (correct * 100) / total
+    get() = scorePercent(correct, total)
 }
 
 data class ExamUiState(
@@ -38,18 +45,38 @@ data class ExamUiState(
   val mode: ExamMode = ExamMode.OFFICIAL_25,
   val categoryFilter: HandbookCategory? = null,
   val timerEnabled: Boolean = true,
-  val totalDurationSeconds: Int = 1800,
-  val remainingSeconds: Int = 1800,
+  val totalDurationSeconds: Int = OFFICIAL_DURATION_SECONDS,
+  val remainingSeconds: Int = OFFICIAL_DURATION_SECONDS,
   val questions: List<QuestionEntity> = emptyList(),
   val currentIndex: Int = 0,
-  val selectedOptionIndex: Int? = null,
-  val isAnswerLocked: Boolean = false,
+  /** Question id → chosen option index, in the shuffled order shown to the user. */
   val answers: Map<String, Int> = emptyMap(),
+  /** Question ids the user marked to revisit (test-style modes only). */
+  val flagged: Set<String> = emptySet(),
   val timeExpired: Boolean = false,
+  /** Whether the finished attempt was recorded in history. */
+  val attemptSaved: Boolean = false,
   val showMissedOnlyInReview: Boolean = false,
 ) {
   val currentQuestion: QuestionEntity?
     get() = questions.getOrNull(currentIndex)
+
+  /** Drills reveal the answer immediately; test-style modes wait until submission. */
+  val revealsFeedback: Boolean
+    get() = !mode.isTestStyle
+
+  val selectedOptionIndex: Int?
+    get() = currentQuestion?.let { answers[it.id] }
+
+  /** In drills an answer is final once chosen; in test-style modes it can be changed. */
+  val isAnswerLocked: Boolean
+    get() = revealsFeedback && selectedOptionIndex != null
+
+  val isCurrentFlagged: Boolean
+    get() = currentQuestion?.id in flagged
+
+  val isLastQuestion: Boolean
+    get() = currentIndex + 1 >= questions.size
 
   val correctCount: Int
     get() = questions.count { q -> answers[q.id] == q.correctIndex }
@@ -57,12 +84,16 @@ data class ExamUiState(
   val answeredCount: Int
     get() = answers.size
 
-  val passed: Boolean
-    get() {
-      if (questions.isEmpty()) return false
-      return (correctCount * 100) >= (questions.size * 80)
-    }
+  val unansweredCount: Int
+    get() = questions.size - answeredCount
 
+  val scorePct: Int
+    get() = scorePercent(correctCount, questions.size)
+
+  val passed: Boolean
+    get() = isPassingScore(correctCount, questions.size)
+
+  /** Per-category results, weakest first. */
   val categoryBreakdown: List<ExamCategoryStat>
     get() =
       questions
@@ -76,14 +107,20 @@ data class ExamUiState(
         }
         .sortedBy { it.pct }
 
+  val weakestCategory: HandbookCategory?
+    get() =
+      if (mode == ExamMode.SIGNS_TEST) null
+      else categoryBreakdown.firstOrNull { it.correct < it.total }?.category
+
   val missedQuestions: List<QuestionEntity>
     get() = questions.filter { q -> answers[q.id] != q.correctIndex }
 }
 
 class ExamViewModel(
   private val repository: PermitRepository,
-  private val nowMillisProvider: () -> Long = { System.currentTimeMillis() },
-  private val nanoTimeProvider: () -> Long = { System.nanoTime() },
+  private val nowMillisProvider: () -> Long = System::currentTimeMillis,
+  private val nanoTimeProvider: () -> Long = System::nanoTime,
+  private val random: Random = Random.Default,
 ) : ViewModel() {
 
   private val _uiState = MutableStateFlow(ExamUiState())
@@ -91,13 +128,18 @@ class ExamViewModel(
 
   private var timerJob: Job? = null
   private var startExamJob: Job? = null
-  private var pendingAnswerPersistJob: Job? = null
-  private var pendingAttemptPersistJob: Job? = null
-  private val activePersistJobs = mutableSetOf<Job>()
+  private val persistQueue = SerialJobQueue(viewModelScope)
   private var examStartNanos: Long = 0L
+
+  val isInProgress: Boolean
+    get() = _uiState.value.phase == ExamPhase.IN_PROGRESS
 
   fun startOfficialExam() {
     startExam(mode = ExamMode.OFFICIAL_25, category = null, timerEnabled = true)
+  }
+
+  fun startSignsTest() {
+    startExam(mode = ExamMode.SIGNS_TEST, category = null, timerEnabled = false)
   }
 
   fun startWeakTopicDrill(category: HandbookCategory? = null, timerEnabled: Boolean = true) {
@@ -105,26 +147,28 @@ class ExamViewModel(
     startExam(mode = mode, category = category, timerEnabled = timerEnabled)
   }
 
-  private fun startExam(
-    mode: ExamMode,
-    category: HandbookCategory?,
-    timerEnabled: Boolean,
-  ) {
-    timerJob?.cancel()
-    startExamJob?.cancel()
+  private fun startExam(mode: ExamMode, category: HandbookCategory?, timerEnabled: Boolean) {
+    stopActiveJobs()
     startExamJob =
       viewModelScope.launch {
-        pendingAnswerPersistJob?.join()
-        pendingAttemptPersistJob?.join()
-        repository.ensureSeeded()
-        val allItems = repository.questionsWithProgress.first()
+        // Let earlier answers land first so question weighting sees the latest misses.
+        persistQueue.awaitIdle()
         val questions =
-          when (mode) {
-            ExamMode.OFFICIAL_25 -> ExamGenerator.generateOfficial25(allItems)
-            ExamMode.WEAK_TOPIC_DRILL ->
-              ExamGenerator.generateWeakTopicDrill(allItems, targetCategory = null, count = 10)
-            ExamMode.CATEGORY_DRILL ->
-              ExamGenerator.generateWeakTopicDrill(allItems, targetCategory = category, count = 10)
+          if (mode == ExamMode.SIGNS_TEST) {
+            ExamGenerator.generateSignsTest(random)
+          } else {
+            repository.ensureSeeded()
+            val allItems = repository.questionsWithProgress.first()
+            when (mode) {
+              ExamMode.OFFICIAL_25 -> ExamGenerator.generateOfficial25(allItems, random)
+              else ->
+                ExamGenerator.generateWeakTopicDrill(
+                  allItems,
+                  targetCategory = category,
+                  nowMillis = nowMillisProvider(),
+                  random = random,
+                )
+            }
           }
 
         if (questions.isEmpty()) {
@@ -132,9 +176,9 @@ class ExamViewModel(
           return@launch
         }
 
-        val duration = if (mode == ExamMode.OFFICIAL_25) 30 * 60 else 10 * 60
+        val duration =
+          if (mode == ExamMode.OFFICIAL_25) OFFICIAL_DURATION_SECONDS else DRILL_DURATION_SECONDS
         examStartNanos = nanoTimeProvider()
-
         _uiState.value =
           ExamUiState(
             phase = ExamPhase.IN_PROGRESS,
@@ -144,38 +188,27 @@ class ExamViewModel(
             totalDurationSeconds = duration,
             remainingSeconds = duration,
             questions = questions,
-            currentIndex = 0,
-            selectedOptionIndex = null,
-            isAnswerLocked = false,
-            answers = emptyMap(),
-            timeExpired = false,
-            showMissedOnlyInReview = false,
           )
 
-        if (timerEnabled) {
-          startCountdown()
-        }
+        if (timerEnabled) startCountdown(duration)
       }
   }
 
-  private fun startCountdown() {
+  private fun elapsedSeconds(): Long =
+    (nanoTimeProvider() - examStartNanos).coerceAtLeast(0L) / NANOS_PER_SECOND
+
+  private fun startCountdown(durationSec: Int) {
     timerJob?.cancel()
     timerJob =
       viewModelScope.launch {
-        val startNanos = examStartNanos
-        val durationSec = _uiState.value.totalDurationSeconds
         while (_uiState.value.phase == ExamPhase.IN_PROGRESS) {
-          delay(500L)
-          val elapsedSec =
-            ((nanoTimeProvider() - startNanos).coerceAtLeast(0L) / 1_000_000_000L)
-              .coerceAtMost(durationSec.toLong())
-              .toInt()
-          val nextRemaining = (durationSec - elapsedSec).coerceAtLeast(0)
+          delay(TIMER_TICK_MS)
+          val remaining = (durationSec - elapsedSeconds()).coerceAtLeast(0L).toInt()
           _uiState.update { state ->
             if (state.phase != ExamPhase.IN_PROGRESS) state
-            else state.copy(remainingSeconds = nextRemaining)
+            else state.copy(remainingSeconds = remaining)
           }
-          if (_uiState.value.phase == ExamPhase.IN_PROGRESS && nextRemaining == 0) {
+          if (remaining == 0) {
             finishExam(expired = true)
             break
           }
@@ -187,49 +220,60 @@ class ExamViewModel(
     val state = _uiState.value
     if (state.phase != ExamPhase.IN_PROGRESS || state.isAnswerLocked) return
     val question = state.currentQuestion ?: return
-    if (optionIndex !in 0..3) return
+    if (optionIndex !in question.options().indices) return
 
-    val isCorrect = optionIndex == question.correctIndex
-    val updatedAnswers = state.answers + (question.id to optionIndex)
+    _uiState.update { it.copy(answers = it.answers + (question.id to optionIndex)) }
 
-    _uiState.update {
-      it.copy(
-        selectedOptionIndex = optionIndex,
-        isAnswerLocked = true,
-        answers = updatedAnswers,
-      )
+    // Drills give instant feedback, so record the result for spaced repetition right away.
+    // Test-style modes record on submission, since answers can still change.
+    if (state.revealsFeedback) {
+      recordForSpacedRepetition(question, optionIndex == question.correctIndex)
     }
-
-    val now = nowMillisProvider()
-    val previousJob = pendingAnswerPersistJob
-    val newJob =
-      viewModelScope.launch {
-        previousJob?.join()
-        repository.recordExamAnswerResult(question.id, isCorrect, now)
-      }
-    synchronized(activePersistJobs) { activePersistJobs.add(newJob) }
-    newJob.invokeOnCompletion { synchronized(activePersistJobs) { activePersistJobs.remove(newJob) } }
-    pendingAnswerPersistJob = newJob
   }
 
+  /** Drills: advance after answering (finishing on the last one). Tests: move freely. */
   fun nextQuestion() {
     val state = _uiState.value
-    if (state.phase != ExamPhase.IN_PROGRESS || !state.isAnswerLocked) return
-    if (state.currentIndex + 1 >= state.questions.size) {
-      finishExam(expired = false)
-    } else {
-      _uiState.update {
-        it.copy(
-          currentIndex = it.currentIndex + 1,
-          selectedOptionIndex = null,
-          isAnswerLocked = false,
-        )
+    if (state.phase != ExamPhase.IN_PROGRESS) return
+    if (state.revealsFeedback) {
+      if (!state.isAnswerLocked) return
+      if (state.isLastQuestion) {
+        finishExam(expired = false)
+        return
       }
+    } else if (state.isLastQuestion) {
+      return
     }
+    _uiState.update { it.copy(currentIndex = it.currentIndex + 1) }
   }
 
+  fun previousQuestion() {
+    goToQuestion(_uiState.value.currentIndex - 1)
+  }
+
+  fun goToQuestion(index: Int) {
+    val state = _uiState.value
+    if (state.phase != ExamPhase.IN_PROGRESS || state.revealsFeedback) return
+    if (index !in state.questions.indices) return
+    _uiState.update { it.copy(currentIndex = index) }
+  }
+
+  fun toggleFlag() {
+    val state = _uiState.value
+    if (state.phase != ExamPhase.IN_PROGRESS || state.revealsFeedback) return
+    val id = state.currentQuestion?.id ?: return
+    _uiState.update { it.copy(flagged = if (id in it.flagged) it.flagged - id else it.flagged + id) }
+  }
+
+  /** Grades the exam now; unanswered questions count as wrong. */
   fun finishEarly() {
     finishExam(expired = false)
+  }
+
+  /** Leaves the exam without grading or recording it. */
+  fun abandonExam() {
+    if (_uiState.value.phase != ExamPhase.IN_PROGRESS) return
+    returnToLobby()
   }
 
   private fun finishExam(expired: Boolean) {
@@ -237,51 +281,42 @@ class ExamViewModel(
     val state = _uiState.value
     if (state.phase != ExamPhase.IN_PROGRESS) return
 
-    val elapsed =
-      if (state.timerEnabled) {
-        (state.totalDurationSeconds - state.remainingSeconds).coerceAtLeast(1)
-      } else {
-        ((nanoTimeProvider() - examStartNanos).coerceAtLeast(0L) / 1_000_000_000L)
-          .toInt()
-          .coerceAtLeast(1)
-      }
-
-    val weakestInRun =
-      state.categoryBreakdown.firstOrNull { it.correct < it.total }?.category
-
+    // An attempt with nothing answered says nothing about the learner; don't clutter history.
+    val save = state.answeredCount > 0
     _uiState.update {
-      it.copy(
-        phase = ExamPhase.COMPLETED,
-        timeExpired = expired,
-      )
+      it.copy(phase = ExamPhase.COMPLETED, timeExpired = expired, attemptSaved = save)
+    }
+    if (!save) return
+
+    if (!state.revealsFeedback) {
+      state.questions.forEach { q ->
+        state.answers[q.id]?.let { recordForSpacedRepetition(q, it == q.correctIndex) }
+      }
     }
 
-    if (state.answeredCount > 0 || expired) {
-      val now = nowMillisProvider()
-      val previousAttemptJob = pendingAttemptPersistJob
-      val answerJob = pendingAnswerPersistJob
-      val newAttemptJob =
-        viewModelScope.launch {
-          previousAttemptJob?.join()
-          answerJob?.join()
-          repository.saveExamAttempt(
-            ExamAttemptEntity(
-              mode = state.mode,
-              totalQuestions = state.questions.size,
-              correctCount = state.correctCount,
-              durationSeconds = elapsed,
-              timestamp = now,
-              weakestCategory = weakestInRun,
-              categoryFilter = state.categoryFilter,
-            )
-          )
-        }
-      synchronized(activePersistJobs) { activePersistJobs.add(newAttemptJob) }
-      newAttemptJob.invokeOnCompletion {
-        synchronized(activePersistJobs) { activePersistJobs.remove(newAttemptJob) }
-      }
-      pendingAttemptPersistJob = newAttemptJob
-    }
+    val elapsed =
+      elapsedSeconds()
+        .let { if (state.timerEnabled) it.coerceAtMost(state.totalDurationSeconds.toLong()) else it }
+        .toInt()
+        .coerceAtLeast(1)
+    val attempt =
+      ExamAttemptEntity(
+        mode = state.mode,
+        totalQuestions = state.questions.size,
+        correctCount = state.correctCount,
+        answeredCount = state.answeredCount,
+        durationSeconds = elapsed,
+        timestamp = nowMillisProvider(),
+        weakestCategory = state.weakestCategory,
+        categoryFilter = state.categoryFilter,
+      )
+    persistQueue.enqueue { repository.saveExamAttempt(attempt) }
+  }
+
+  private fun recordForSpacedRepetition(question: QuestionEntity, isCorrect: Boolean) {
+    if (ExamGenerator.isSyntheticSignQuestion(question.id)) return
+    val now = nowMillisProvider()
+    persistQueue.enqueue { repository.recordExamAnswerResult(question.id, isCorrect, now) }
   }
 
   fun toggleMissedFilter() {
@@ -289,24 +324,18 @@ class ExamViewModel(
   }
 
   fun returnToLobby() {
-    timerJob?.cancel()
-    startExamJob?.cancel()
+    stopActiveJobs()
     _uiState.value = ExamUiState()
   }
 
+  /** Drops unsaved exam writes and resets to the lobby; used right before wiping all progress. */
   suspend fun cancelPendingPersistAndWait() {
-    timerJob?.cancel()
-    startExamJob?.cancel()
-    val jobs = synchronized(activePersistJobs) { activePersistJobs.toList() }
-    jobs.forEach { it.cancel() }
-    jobs.joinAll()
-    pendingAnswerPersistJob = null
-    pendingAttemptPersistJob = null
+    stopActiveJobs()
+    persistQueue.cancelAndJoinAll()
     _uiState.value = ExamUiState()
   }
 
-  override fun onCleared() {
-    super.onCleared()
+  private fun stopActiveJobs() {
     timerJob?.cancel()
     startExamJob?.cancel()
   }

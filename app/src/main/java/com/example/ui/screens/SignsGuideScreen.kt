@@ -28,11 +28,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.model.TrafficSignType
 import com.example.ui.components.RoadSignGraphic
-import com.example.ui.theme.CarolinaBlue
-import com.example.ui.theme.PureWhite
+import com.example.ui.theme.BrandAccent
+import com.example.ui.theme.OnNavy
 import com.example.ui.theme.TarHeelNavy
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,13 +49,13 @@ fun SignsGuideScreen(
     contentWindowInsets = WindowInsets(0, 0, 0, 0),
     topBar = {
       TopAppBar(
-        title = { Text("NC Signs & Key Numbers") },
+        title = { Text(stringResource(R.string.signs_title)) },
         windowInsets = WindowInsets(0, 0, 0, 0),
         navigationIcon = {
           IconButton(onClick = onBack, modifier = Modifier.testTag("signs_back_button")) {
             Icon(
               imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-              contentDescription = "Back",
+              contentDescription = stringResource(R.string.action_back),
             )
           }
         },
@@ -80,24 +83,16 @@ fun SignsGuideScreen(
             verticalArrangement = Arrangement.spacedBy(6.dp),
           ) {
             Text(
-              text = "High-Yield Handbook Numbers (Dec 2026)",
+              text = stringResource(R.string.signs_key_numbers_title),
               style = MaterialTheme.typography.titleLarge,
-              color = PureWhite,
+              color = OnNavy,
             )
-            val facts =
-              listOf(
-                "BAC Rules (Ch. 2, pp. 31–33): 0.08% Adult • 0.04% CMV • Any alcohol/drugs Under 21",
-                "Speed Limits (Ch. 4, pp. 47, 53, 63): 25 Unpaved • 35 City • 45 School Bus • 55 Rural • 70 Interstate",
-                "DMV Points (Ch. 3, p. 34): 12 pts in 3 yrs suspends • 5 pts School Bus/Aggressive",
-                "Headlights (Ch. 4, pp. 65, 71, 73): High 200 ft / Low 75 ft • Sunset–sunrise, <=400 ft visibility, & wipers",
-                "Passing & Cushion (Ch. 4, pp. 53–55): 2-second rule • 500 ft sight on curves/hills • >=2 ft passing",
-                "App Mock Practice: 25 Qs balanced across all 8 topics • 80% (20/25) target",
-              )
+            val facts = stringArrayResource(R.array.signs_key_numbers)
             facts.forEach { fact ->
               Text(
                 text = "• $fact",
                 style = MaterialTheme.typography.bodySmall,
-                color = PureWhite.copy(alpha = 0.92f),
+                color = OnNavy,
               )
             }
           }
@@ -106,7 +101,7 @@ fun SignsGuideScreen(
 
       item {
         Text(
-          text = "Handbook Traffic Signs (Ch. 5, pp. 83–87)",
+          text = stringResource(R.string.signs_list_title),
           style = MaterialTheme.typography.titleLarge,
           color = TarHeelNavy,
           modifier = Modifier.padding(top = 4.dp),
@@ -142,7 +137,7 @@ fun SignsGuideScreen(
               Text(
                 text = sign.shapeAndColor,
                 style = MaterialTheme.typography.labelSmall,
-                color = CarolinaBlue,
+                color = BrandAccent,
               )
               Text(
                 text = sign.meaning,

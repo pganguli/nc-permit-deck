@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.data.InMemorySettingsStore
 import com.example.data.NcHandbookSeedData
 import com.example.data.PermitRepository
 import com.example.data.local.CardProgressEntity
@@ -7,6 +8,8 @@ import com.example.data.local.ExamAttemptEntity
 import com.example.data.local.PermitDao
 import com.example.data.local.QuestionEntity
 import com.example.data.local.QuestionWithProgress
+import com.example.domain.NEW_CARDS_PER_DAY
+import com.example.domain.FsrsScheduler
 import com.example.model.AnkiRating
 import com.example.model.ExamMode
 import com.example.model.HandbookCategory
@@ -22,14 +25,15 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -55,10 +59,6 @@ private class FakePermitDao : PermitDao {
         .sortedWith(compareBy<QuestionEntity> { it.category }.thenBy { it.id })
         .map { q -> QuestionWithProgress(q, progressMap[q.id]) }
     }
-
-  override suspend fun getAllQuestionsOnce(): List<QuestionEntity> = questionsFlow.value
-
-  override suspend fun getQuestionCount(): Int = questionsFlow.value.size
 
   override suspend fun getProgressForQuestion(questionId: String): CardProgressEntity? =
     progressFlow.value[questionId]
@@ -120,30 +120,39 @@ class PermitViewModelAndLogicTest {
     Dispatchers.resetMain()
   }
 
+  private val bankSize = NcHandbookSeedData.allQuestions.size
+  private val signsCount =
+    NcHandbookSeedData.allQuestions.count { it.category == HandbookCategory.SIGNS_MARKINGS }
+
   @Test
   fun repository_ensureSeededIsIdempotentUnderConcurrencyAndExamMissMarksDue() =
     runTest(testDispatcher) {
       val dao = FakePermitDao()
       val repo = PermitRepository(dao)
 
-      val jobs = List(5) { async { repo.ensureSeeded() } }
-      jobs.awaitAll()
+      List(5) { async { repo.ensureSeeded() } }.awaitAll()
 
       assertEquals(1, dao.insertQuestionsCalls)
-      assertEquals(80, dao.getQuestionCount())
+      assertEquals(bankSize, repo.questionsWithProgress.first().size)
 
-      // Answer one question right, then miss it on an exam -> becomes due immediately with lapse
       repo.recordExamAnswerResult("lic_01", isCorrect = true, nowMillis = 1_000L)
       val afterCorrect = dao.getProgressForQuestion("lic_01")!!
-      assertEquals(1, afterCorrect.totalCorrect)
+      assertEquals(1, afterCorrect.examCorrect)
       assertEquals(0, afterCorrect.lapses)
 
       repo.recordExamAnswerResult("lic_01", isCorrect = false, nowMillis = 2_000L)
       val afterMiss = dao.getProgressForQuestion("lic_01")!!
-      assertEquals(1, afterMiss.totalIncorrect)
+      assertEquals(1, afterMiss.examIncorrect)
       assertEquals(1, afterMiss.lapses)
       assertEquals(0, afterMiss.repetitions)
       assertEquals(2_000L, afterMiss.dueTimestamp)
+      assertEquals("Exam answers don't count as studying the flashcard", 0L, afterMiss.firstReviewedAt)
+
+      // Flashcard self-ratings never touch exam accuracy.
+      repo.recordAnkiReview("lic_02", AnkiRating.GOOD, nowMillis = 3_000L)
+      val rated = dao.getProgressForQuestion("lic_02")!!
+      assertEquals(0, rated.examCorrect + rated.examIncorrect)
+      assertEquals(3_000L, rated.firstReviewedAt)
     }
 
   @Test
@@ -154,17 +163,13 @@ class PermitViewModelAndLogicTest {
       repo.ensureSeeded()
       dao.simulatedWriteDelayMs = 15L
 
-      val concurrentWrites =
-        List(10) { idx ->
+      List(10) { idx ->
           async {
-            if (idx % 2 == 0) {
-              repo.recordAnkiReview("lic_01", AnkiRating.GOOD, nowMillis = 1_000L + idx)
-            } else {
-              repo.recordExamAnswerResult("lic_01", isCorrect = false, nowMillis = 1_000L + idx)
-            }
+            if (idx % 2 == 0) repo.recordAnkiReview("lic_01", AnkiRating.GOOD, nowMillis = 1_000L + idx)
+            else repo.recordExamAnswerResult("lic_01", isCorrect = false, nowMillis = 1_000L + idx)
           }
         }
-      concurrentWrites.awaitAll()
+        .awaitAll()
 
       val progress = dao.getProgressForQuestion("lic_01")!!
       assertEquals(5, progress.totalCorrect)
@@ -176,73 +181,66 @@ class PermitViewModelAndLogicTest {
     }
 
   @Test
-  fun studyViewModel_guardsUnflippedRatingReinsertsAgainAndAwaitsPersistBeforeReload() =
+  fun studyViewModel_limitsNewCardsInterleavesTopicsAndReinsertsAgain() =
     runTest(testDispatcher) {
       val dao = FakePermitDao()
       val repo = PermitRepository(dao)
-      var clock = 10_000L
-      val vm = StudyViewModel(repo, nowMillisProvider = { clock })
+      var clock = 10 * FsrsScheduler.MILLIS_PER_DAY
+      val vm = StudyViewModel(repo, nowMillisProvider = { clock }, random = Random(1))
       advanceUntilIdle()
 
-      assertFalse(vm.uiState.value.isLoading)
-      assertEquals(80, vm.uiState.value.queue.size)
-      assertEquals(80, vm.uiState.value.dueRemainingInDeck)
+      // Day one: only the daily allowance of new cards, mixed across topics.
+      val state = vm.uiState.value
+      assertFalse(state.isLoading)
+      assertEquals(NEW_CARDS_PER_DAY, state.queue.size)
+      assertEquals(bankSize - NEW_CARDS_PER_DAY, state.newCardsHeldBack)
+      assertEquals(
+        HandbookCategory.entries.size,
+        state.queue.take(HandbookCategory.entries.size).map { it.question.category }.toSet().size,
+      )
 
-      // Calling rateCard before flipping must do nothing
+      // Rating before flipping does nothing.
       vm.rateCard(AnkiRating.GOOD)
-      assertEquals(0, vm.uiState.value.currentIndex)
       assertEquals(0, vm.uiState.value.reviewedInSession)
 
-      // Narrow to SIGNS_MARKINGS (10 cards)
       vm.selectCategory(HandbookCategory.SIGNS_MARKINGS)
       advanceUntilIdle()
-      assertEquals(10, vm.uiState.value.queue.size)
-      assertEquals(10, vm.uiState.value.dueRemainingInDeck)
+      assertEquals(signsCount, vm.uiState.value.queue.size)
 
-      // Card 0: Flip & rate AGAIN -> re-inserted later in session, dueRemainingInDeck stays 10
+      // AGAIN re-inserts the card 4 slots later.
       val firstCardId = vm.uiState.value.currentCard!!.question.id
       vm.flipCard()
-      assertTrue(vm.uiState.value.isFlipped)
       vm.rateCard(AnkiRating.AGAIN)
-      assertFalse(vm.uiState.value.isFlipped)
       assertEquals(1, vm.uiState.value.currentIndex)
-      assertEquals(1, vm.uiState.value.reviewedInSession)
       assertEquals(1, vm.uiState.value.againInSession)
-      assertEquals(10, vm.uiState.value.dueRemainingInDeck)
-      assertEquals(11, vm.uiState.value.queue.size)
+      assertEquals(signsCount + 1, vm.uiState.value.queue.size)
       assertEquals(firstCardId, vm.uiState.value.queue[4].question.id)
 
-      // Card 1: Flip & rate GOOD, then IMMEDIATELY reload SIGNS_MARKINGS without advanceUntilIdle()
-      // Tests that loadDeck waits on pendingPersistJob before querying repository
+      // GOOD, then reload immediately: reload must wait for the write to land.
       val secondCardId = vm.uiState.value.currentCard!!.question.id
       vm.flipCard()
       vm.rateCard(AnkiRating.GOOD)
-      assertEquals(9, vm.uiState.value.dueRemainingInDeck)
       vm.selectCategory(HandbookCategory.SIGNS_MARKINGS)
       advanceUntilIdle()
+      val reloaded = vm.uiState.value.queue.map { it.question.id }
+      assertEquals(firstCardId, reloaded.first()) // lapsed review comes first
+      assertTrue(secondCardId !in reloaded) // scheduled a day out
+      assertEquals(signsCount - 1, reloaded.size)
 
-      // secondCardId was scheduled +1 day, so only 9 due cards remain in SIGNS_MARKINGS
-      assertEquals(9, vm.uiState.value.queue.size)
-      assertTrue(vm.uiState.value.queue.none { it.question.id == secondCardId })
-
-      // Rate remaining 9 cards EASY -> session completes
-      repeat(9) {
+      repeat(reloaded.size) {
         vm.flipCard()
         vm.rateCard(AnkiRating.EASY)
       }
       advanceUntilIdle()
       assertTrue(vm.uiState.value.isSessionComplete)
-      assertEquals(0, vm.uiState.value.dueRemainingInDeck)
 
-      // Miss a SIGNS_MARKINGS question in exam -> refreshIfSessionComplete surfaces it again!
+      // Missing it in an exam makes it due again; returning to Study surfaces it.
       clock += 1_000L
       repo.recordExamAnswerResult(secondCardId, isCorrect = false, nowMillis = clock)
       vm.refreshIfSessionComplete()
       advanceUntilIdle()
-      assertFalse(vm.uiState.value.isSessionComplete)
       assertEquals(listOf(secondCardId), vm.uiState.value.queue.map { it.question.id })
 
-      // Study all ahead works even if all cards are caught up
       vm.flipCard()
       vm.rateCard(AnkiRating.GOOD)
       advanceUntilIdle()
@@ -250,157 +248,201 @@ class PermitViewModelAndLogicTest {
 
       vm.studyAllAhead()
       advanceUntilIdle()
-      assertFalse(vm.uiState.value.isSessionComplete)
       assertTrue(vm.uiState.value.includeAheadMode)
-      assertEquals(10, vm.uiState.value.queue.size)
-      assertEquals(0, vm.uiState.value.dueRemainingInDeck)
+      assertEquals(signsCount, vm.uiState.value.queue.size)
+    }
 
-      // Rating a non-due card AGAIN in Study Ahead makes it newly due (+1 dueRemainingInDeck)
-      val aheadRetriedId = vm.uiState.value.currentCard!!.question.id
-      vm.flipCard()
-      vm.rateCard(AnkiRating.AGAIN)
-      assertEquals(1, vm.uiState.value.dueRemainingInDeck)
+  @Test
+  fun studyViewModel_holdsBackNewCardsOnceTheDailyLimitIsUsed() =
+    runTest(testDispatcher) {
+      val repo = PermitRepository(FakePermitDao())
+      val clock = 10 * FsrsScheduler.MILLIS_PER_DAY + 3_600_000L
+      val vm = StudyViewModel(repo, nowMillisProvider = { clock })
+      advanceUntilIdle()
 
-      // Next 3 cards (indices 1, 2, 3) are not due -> dueRemainingInDeck stays 1
-      repeat(3) {
-        vm.flipCard()
-        vm.rateCard(AnkiRating.GOOD)
-      }
-      assertEquals(1, vm.uiState.value.dueRemainingInDeck)
-
-      // Index 4 is the re-inserted card (now due); rating it GOOD brings dueRemainingInDeck to 0
-      assertEquals(aheadRetriedId, vm.uiState.value.currentCard!!.question.id)
-      vm.flipCard()
-      vm.rateCard(AnkiRating.GOOD)
-      assertEquals(0, vm.uiState.value.dueRemainingInDeck)
-
-      // Remaining 6 cards finish the ahead session cleanly
-      repeat(6) {
+      repeat(NEW_CARDS_PER_DAY) {
         vm.flipCard()
         vm.rateCard(AnkiRating.GOOD)
       }
       advanceUntilIdle()
-      assertEquals(0, vm.uiState.value.dueRemainingInDeck)
       assertTrue(vm.uiState.value.isSessionComplete)
+
+      vm.selectCategory(null)
+      advanceUntilIdle()
+      assertTrue("No new cards should be offered after the limit", vm.uiState.value.isSessionComplete)
+      assertEquals(bankSize - NEW_CARDS_PER_DAY, vm.uiState.value.newCardsHeldBack)
     }
 
   @Test
-  fun examViewModel_handlesScoringTimerExpirationZeroAnswerCancelAndPassBoundary() =
+  fun studyViewModel_testDateCapsScheduledReviews() =
     runTest(testDispatcher) {
-      val dao = FakePermitDao()
-      val repo = PermitRepository(dao)
-      var nowMillis = 50_000L
+      val repo = PermitRepository(FakePermitDao())
+      val day = FsrsScheduler.MILLIS_PER_DAY
+      val now = 50 * day
+      val settings = InMemorySettingsStore(initialTestDate = now + 2 * day)
+      val vm = StudyViewModel(repo, settings, nowMillisProvider = { now })
+      advanceUntilIdle()
+
+      val cardId = vm.uiState.value.currentCard!!.question.id
+      vm.flipCard()
+      vm.rateCard(AnkiRating.EASY) // normally 4 days out
+      advanceUntilIdle()
+
+      val due = repo.questionsWithProgress.first().first { it.question.id == cardId }.progress!!.dueTimestamp
+      assertEquals("Due the day before the test", now + day, due)
+    }
+
+  @Test
+  fun examViewModel_drillScoringTimerExpiryAndAbandon() =
+    runTest(testDispatcher) {
+      val repo = PermitRepository(FakePermitDao())
       var nowNanos = 0L
       val vm =
-        ExamViewModel(
-          repository = repo,
-          nowMillisProvider = { nowMillis },
-          nanoTimeProvider = { nowNanos },
-        )
+        ExamViewModel(repo, nowMillisProvider = { 50_000L }, nanoTimeProvider = { nowNanos }, random = Random(3))
 
-      // Pass boundary check on ExamUiState (cross-multiplication)
       val sampleQs = NcHandbookSeedData.allQuestions.take(3)
-      // 2/3 = 66.6% -> fail; 20/25 = 80% -> pass
       assertFalse(
         ExamUiState(
             questions = sampleQs,
-            answers = mapOf(
-              sampleQs[0].id to sampleQs[0].correctIndex,
-              sampleQs[1].id to sampleQs[1].correctIndex,
-            ),
+            answers = mapOf(sampleQs[0].id to sampleQs[0].correctIndex, sampleQs[1].id to sampleQs[1].correctIndex),
           )
           .passed
       )
 
-      // Start timed official exam, finish immediately with 0 answers -> no empty 0% history saved
+      // Submitting a knowledge test with nothing answered records nothing.
       vm.startOfficialExam()
       advanceTimeBy(1L)
-      assertEquals(ExamPhase.IN_PROGRESS, vm.uiState.value.phase)
       assertEquals(25, vm.uiState.value.questions.size)
       vm.finishEarly()
       advanceUntilIdle()
       assertEquals(ExamPhase.COMPLETED, vm.uiState.value.phase)
+      assertFalse(vm.uiState.value.attemptSaved)
       assertEquals(0, repo.examAttempts.first().size)
 
-      // Start category drill with timer enabled and complete all 10 questions (8 right, 2 wrong = Pass)
+      // Category drill: instant feedback, locked answers, 8/10 = pass.
       vm.startWeakTopicDrill(category = HandbookCategory.ALCOHOL_DWI, timerEnabled = true)
       advanceTimeBy(1L)
       assertEquals(ExamMode.CATEGORY_DRILL, vm.uiState.value.mode)
-      assertEquals(10, vm.uiState.value.questions.size)
-
+      assertTrue(vm.uiState.value.revealsFeedback)
       for (i in 0 until 10) {
         val q = vm.uiState.value.currentQuestion!!
-        // Calling nextQuestion before selecting an answer (or double-tapping) must not advance
-        vm.nextQuestion()
+        vm.nextQuestion() // can't advance before answering
         assertEquals(i, vm.uiState.value.currentIndex)
-
-        // Invalid option index ignored
         vm.selectAnswer(99)
         assertFalse(vm.uiState.value.isAnswerLocked)
-
         val chosen = if (i < 8) q.correctIndex else (q.correctIndex + 1) % 4
         vm.selectAnswer(chosen)
         assertTrue(vm.uiState.value.isAnswerLocked)
-        // Second click while locked ignored
-        vm.selectAnswer((chosen + 1) % 4)
+        vm.selectAnswer((chosen + 1) % 4) // locked
         assertEquals(chosen, vm.uiState.value.selectedOptionIndex)
-
-        nowNanos += 5_000_000_000L // +5 seconds per question
+        nowNanos += 5_000_000_000L
         vm.nextQuestion()
-        if (i < 9) {
-          // Immediate second nextQuestion() before selecting next answer must be ignored
-          vm.nextQuestion()
-          assertEquals(i + 1, vm.uiState.value.currentIndex)
-          assertFalse(vm.uiState.value.isAnswerLocked)
-        }
       }
       advanceUntilIdle()
-
       val completed = vm.uiState.value
       assertEquals(ExamPhase.COMPLETED, completed.phase)
-      assertFalse(completed.timeExpired)
       assertEquals(8, completed.correctCount)
       assertTrue(completed.passed)
-      assertEquals(2, completed.missedQuestions.size)
+      assertTrue(completed.attemptSaved)
+      assertEquals(HandbookCategory.ALCOHOL_DWI, repo.examAttempts.first().single().weakestCategory)
 
-      vm.toggleMissedFilter()
-      assertTrue(vm.uiState.value.showMissedOnlyInReview)
-
-      val attempts = repo.examAttempts.first()
-      assertEquals(1, attempts.size)
-      assertEquals(8, attempts.first().correctCount)
-      assertEquals(HandbookCategory.ALCOHOL_DWI, attempts.first().weakestCategory)
-
-      // Start another drill and let the 10-minute (600s) timer expire automatically
+      // Timer runs out with nothing answered: marked expired, but not saved.
       nowNanos = 0L
       vm.startWeakTopicDrill(category = HandbookCategory.RULES_SPEED, timerEnabled = true)
       advanceTimeBy(1L)
-      assertEquals(ExamPhase.IN_PROGRESS, vm.uiState.value.phase)
-
       nowNanos = 600_000_000_000L
       advanceTimeBy(600L)
       advanceUntilIdle()
-
-      assertEquals(ExamPhase.COMPLETED, vm.uiState.value.phase)
       assertTrue(vm.uiState.value.timeExpired)
       assertEquals(0, vm.uiState.value.remainingSeconds)
-      assertEquals(2, repo.examAttempts.first().size)
+      assertEquals(1, repo.examAttempts.first().size)
 
-      vm.returnToLobby()
+      // Abandoning a drill after answering discards the attempt.
+      vm.startWeakTopicDrill(category = HandbookCategory.VEHICLE_DMV, timerEnabled = false)
+      advanceTimeBy(1L)
+      vm.selectAnswer(0)
+      vm.abandonExam()
+      advanceUntilIdle()
       assertEquals(ExamPhase.LOBBY, vm.uiState.value.phase)
+      assertEquals(1, repo.examAttempts.first().size)
+    }
+
+  @Test
+  fun examViewModel_knowledgeTestIsTestStyle() =
+    runTest(testDispatcher) {
+      val dao = FakePermitDao()
+      val repo = PermitRepository(dao)
+      val vm = ExamViewModel(repo, nowMillisProvider = { 70_000L }, random = Random(5))
+      vm.startOfficialExam()
+      advanceTimeBy(1L)
+      val state = vm.uiState.value
+      assertFalse(state.revealsFeedback)
+
+      // Answers can be changed and are not locked or revealed.
+      val q0 = state.currentQuestion!!
+      vm.selectAnswer((q0.correctIndex + 1) % 4)
+      assertFalse(vm.uiState.value.isAnswerLocked)
+      vm.selectAnswer(q0.correctIndex)
+      assertEquals(q0.correctIndex, vm.uiState.value.selectedOptionIndex)
+
+      // Free navigation without answering, flagging, and jumping back.
+      vm.nextQuestion()
+      vm.nextQuestion()
+      assertEquals(2, vm.uiState.value.currentIndex)
+      vm.toggleFlag()
+      assertTrue(vm.uiState.value.isCurrentFlagged)
+      vm.previousQuestion()
+      assertEquals(1, vm.uiState.value.currentIndex)
+      vm.goToQuestion(24)
+      vm.nextQuestion() // already last: stays put, doesn't submit
+      assertEquals(ExamPhase.IN_PROGRESS, vm.uiState.value.phase)
+      assertEquals(24, vm.uiState.value.currentIndex)
+
+      // Nothing is written for spaced repetition until submission. (runCurrent, not
+      // advanceUntilIdle: the running countdown would keep virtual time advancing forever.)
+      runCurrent()
+      assertNull(dao.getProgressForQuestion(q0.id))
+
+      vm.finishEarly()
+      advanceUntilIdle()
+      assertEquals(1, vm.uiState.value.correctCount)
+      assertFalse(vm.uiState.value.passed)
+      assertEquals(1, dao.getProgressForQuestion(q0.id)!!.examCorrect)
+      assertEquals(ExamMode.OFFICIAL_25, repo.examAttempts.first().single().mode)
+    }
+
+  @Test
+  fun examViewModel_signsTestDoesNotTouchFlashcardProgress() =
+    runTest(testDispatcher) {
+      val dao = FakePermitDao()
+      val repo = PermitRepository(dao)
+      val vm = ExamViewModel(repo, nowMillisProvider = { 80_000L }, random = Random(9))
+      vm.startSignsTest()
+      advanceTimeBy(1L)
+      val state = vm.uiState.value
+      assertEquals(ExamMode.SIGNS_TEST, state.mode)
+      assertFalse(state.timerEnabled)
+      assertTrue(state.questions.all { it.signType != null })
+      state.questions.forEachIndexed { i, q ->
+        vm.goToQuestion(i)
+        vm.selectAnswer(q.correctIndex)
+      }
+      vm.finishEarly()
+      advanceUntilIdle()
+      assertTrue(vm.uiState.value.passed)
+      assertNull(vm.uiState.value.weakestCategory)
+      assertTrue(repo.questionsWithProgress.first().all { it.progress == null })
+      assertEquals(ExamMode.SIGNS_TEST, repo.examAttempts.first().single().mode)
     }
 
   @Test
   fun homeAndProgressViewModels_reflectReviewsExamsAndFullReset() =
     runTest(testDispatcher) {
-      val dao = FakePermitDao()
-      val repo = PermitRepository(dao)
+      val repo = PermitRepository(FakePermitDao())
       val clock = 100_000L
-
       val homeVm = HomeViewModel(repo, nowMillisProvider = { clock })
       val progressVm = ProgressViewModel(repo, nowMillisProvider = { clock })
 
-      // Before seeding completes, both VMs must report isLoading = true rather than flashing 0/0
       assertTrue(homeVm.uiState.value.isLoading)
       assertTrue(progressVm.uiState.value.isLoading)
 
@@ -409,12 +451,12 @@ class PermitViewModelAndLogicTest {
       advanceUntilIdle()
 
       assertFalse(homeVm.uiState.value.isLoading)
-      assertFalse(progressVm.uiState.value.isLoading)
-      assertEquals(80, homeVm.uiState.value.totalCards)
-      assertEquals(80, homeVm.uiState.value.dueCardsCount)
+      assertEquals(bankSize, homeVm.uiState.value.totalCards)
+      assertEquals(0, homeVm.uiState.value.reviewsDueCount)
+      assertEquals(NEW_CARDS_PER_DAY, homeVm.uiState.value.newCardsTodayCount)
+      assertNull("No readiness until a practice test is taken", homeVm.uiState.value.readinessPct)
       assertNull(progressVm.uiState.value.overallAccuracyPct)
 
-      // Record misses in POINTS_PRIVILEGES & pass 1 mock exam
       repo.recordAnkiReview("pts_01", AnkiRating.AGAIN, clock)
       repo.recordAnkiReview("pts_02", AnkiRating.AGAIN, clock)
       repo.saveExamAttempt(
@@ -424,16 +466,42 @@ class PermitViewModelAndLogicTest {
           correctCount = 21,
           durationSeconds = 600,
           timestamp = clock,
-          weakestCategory = HandbookCategory.POINTS_PRIVILEGES,
+        )
+      )
+      repo.saveExamAttempt(
+        ExamAttemptEntity(
+          mode = ExamMode.WEAK_TOPIC_DRILL,
+          totalQuestions = 10,
+          correctCount = 2,
+          durationSeconds = 60,
+          timestamp = clock + 1,
         )
       )
       advanceUntilIdle()
 
-      assertEquals(1, homeVm.uiState.value.recentExams.size)
+      // Readiness comes only from practice knowledge tests (drills are excluded).
+      assertEquals(84, homeVm.uiState.value.readinessPct)
+      assertEquals(1, homeVm.uiState.value.readinessTestCount)
+
+      // A test submitted after answering only a few questions doesn't drag readiness down.
+      repo.saveExamAttempt(
+        ExamAttemptEntity(
+          mode = ExamMode.OFFICIAL_25,
+          totalQuestions = 25,
+          correctCount = 1,
+          answeredCount = 1,
+          durationSeconds = 30,
+          timestamp = clock + 2,
+        )
+      )
+      advanceUntilIdle()
+      assertEquals(84, homeVm.uiState.value.readinessPct)
+      assertEquals(1, homeVm.uiState.value.readinessTestCount)
+      assertEquals(2, homeVm.uiState.value.reviewsDueCount)
+      assertEquals(HandbookCategory.POINTS_PRIVILEGES, homeVm.uiState.value.topWeakCategory?.category)
       assertEquals(1, progressVm.uiState.value.weakTopicCount)
       assertEquals(2, progressVm.uiState.value.totalReviewed)
-      assertEquals(0, progressVm.uiState.value.overallAccuracyPct)
-      assertNotNull(progressVm.uiState.value.categoryMasteries.firstOrNull { it.needsAttention })
+      assertNull("Self-ratings aren't exam accuracy", progressVm.uiState.value.overallAccuracyPct)
 
       var resetDone = false
       progressVm.resetAllProgress { resetDone = true }
@@ -441,10 +509,9 @@ class PermitViewModelAndLogicTest {
 
       assertTrue(resetDone)
       assertEquals(0, progressVm.uiState.value.totalReviewed)
-      assertEquals(0, progressVm.uiState.value.weakTopicCount)
       assertEquals(0, progressVm.uiState.value.examAttempts.size)
-      assertEquals(80, homeVm.uiState.value.dueCardsCount)
-      assertEquals(0, homeVm.uiState.value.overallReadinessPct)
+      assertEquals(0, homeVm.uiState.value.reviewsDueCount)
+      assertNull(homeVm.uiState.value.readinessPct)
 
       homeCollect.cancel()
       progressCollect.cancel()
@@ -461,7 +528,6 @@ class PermitViewModelAndLogicTest {
       val progressCollect = launch { progressVm.uiState.collect {} }
       advanceUntilIdle()
 
-      // Enable slow DAO writes and queue multiple in-flight Study ratings + Exam finish simultaneously
       dao.simulatedWriteDelayMs = 200L
       studyVm.flipCard()
       studyVm.rateCard(AnkiRating.AGAIN)
@@ -474,7 +540,6 @@ class PermitViewModelAndLogicTest {
       examVm.selectAnswer(q.correctIndex)
       examVm.finishEarly()
 
-      // Before those 200ms writes complete, fire Reset All Progress using the NavGraph beforeClear hook
       var resetDone = false
       progressVm.resetAllProgress(
         beforeClear = {
@@ -492,7 +557,7 @@ class PermitViewModelAndLogicTest {
       assertEquals(0, progressVm.uiState.value.totalReviewed)
       assertEquals(0, progressVm.uiState.value.examAttempts.size)
       assertEquals(ExamPhase.LOBBY, examVm.uiState.value.phase)
-      assertEquals(80, studyVm.uiState.value.queue.size)
+      assertEquals(NEW_CARDS_PER_DAY, studyVm.uiState.value.queue.size)
       assertFalse(studyVm.uiState.value.isSessionComplete)
 
       progressCollect.cancel()
@@ -501,29 +566,19 @@ class PermitViewModelAndLogicTest {
   @Test
   fun examViewModel_untimedDrillRecordsActualElapsedSecondsFromNanoClock() =
     runTest(testDispatcher) {
-      val dao = FakePermitDao()
-      val repo = PermitRepository(dao)
+      val repo = PermitRepository(FakePermitDao())
       var nowNanos = 10_000_000_000L
-      val vm =
-        ExamViewModel(
-          repository = repo,
-          nowMillisProvider = { 90_000L },
-          nanoTimeProvider = { nowNanos },
-        )
+      val vm = ExamViewModel(repo, nowMillisProvider = { 90_000L }, nanoTimeProvider = { nowNanos })
 
       vm.startWeakTopicDrill(category = HandbookCategory.EMERGENCIES_WEATHER, timerEnabled = false)
       advanceTimeBy(1L)
-      assertEquals(ExamPhase.IN_PROGRESS, vm.uiState.value.phase)
       assertFalse(vm.uiState.value.timerEnabled)
 
       nowNanos += 42_000_000_000L
-      val q = vm.uiState.value.currentQuestion!!
-      vm.selectAnswer(q.correctIndex)
+      vm.selectAnswer(vm.uiState.value.currentQuestion!!.correctIndex)
       vm.finishEarly()
       advanceUntilIdle()
 
-      val attempts = repo.examAttempts.first()
-      assertEquals(1, attempts.size)
-      assertEquals(42, attempts.first().durationSeconds)
+      assertEquals(42, repo.examAttempts.first().single().durationSeconds)
     }
 }

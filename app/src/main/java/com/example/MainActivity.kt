@@ -1,44 +1,44 @@
 package com.example
 
 import android.os.Bundle
+import java.io.File
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.PermitRepository
+import com.example.data.SharedPrefsSettingsStore
 import com.example.data.local.PermitDatabase
 import com.example.ui.navigation.PermitAppShell
 import com.example.ui.theme.NcPermitTheme
 import com.example.ui.viewmodel.ExamViewModel
 import com.example.ui.viewmodel.HomeViewModel
-import com.example.ui.viewmodel.PermitViewModelFactory
+import com.example.ui.viewmodel.permitViewModelFactory
 import com.example.ui.viewmodel.ProgressViewModel
 import com.example.ui.viewmodel.StudyViewModel
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    enableEdgeToEdge(
-      statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
-    )
+    // Default edge-to-edge styling picks light or dark system-bar icons from the system theme.
+    enableEdgeToEdge()
 
     val database = PermitDatabase.getInstance(applicationContext)
     val repository = PermitRepository(database.permitDao())
-    val factory = PermitViewModelFactory(repository)
+    val factory =
+      permitViewModelFactory(
+        repository = repository,
+        settings = SharedPrefsSettingsStore(applicationContext),
+        exportDir = File(cacheDir, "exports"),
+      )
 
     setContent {
-      NcPermitTheme(darkTheme = false) {
-        val homeViewModel: HomeViewModel = viewModel(factory = factory)
-        val studyViewModel: StudyViewModel = viewModel(factory = factory)
-        val examViewModel: ExamViewModel = viewModel(factory = factory)
-        val progressViewModel: ProgressViewModel = viewModel(factory = factory)
-
+      NcPermitTheme {
         PermitAppShell(
-          homeViewModel = homeViewModel,
-          studyViewModel = studyViewModel,
-          examViewModel = examViewModel,
-          progressViewModel = progressViewModel,
+          homeViewModel = viewModel<HomeViewModel>(factory = factory),
+          studyViewModel = viewModel<StudyViewModel>(factory = factory),
+          examViewModel = viewModel<ExamViewModel>(factory = factory),
+          progressViewModel = viewModel<ProgressViewModel>(factory = factory),
         )
       }
     }

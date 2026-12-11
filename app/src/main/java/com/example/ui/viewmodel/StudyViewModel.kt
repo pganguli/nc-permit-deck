@@ -2,19 +2,30 @@ package com.example.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.InMemorySettingsStore
 import com.example.data.PermitRepository
+import com.example.data.SettingsStore
 import com.example.data.local.QuestionWithProgress
-import com.example.domain.SM2Scheduler
+import com.example.domain.IntervalPreview
+import com.example.domain.FsrsScheduler
+import com.example.domain.isDue
+import com.example.domain.isExamMissedNew
+import com.example.domain.isNew
+import com.example.domain.isReviewDue
+import com.example.domain.newCardsAllowedToday
 import com.example.model.AnkiRating
 import com.example.model.HandbookCategory
+import kotlin.random.Random
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+
+/** How many cards later an "Again" card reappears within the same session (Anki-style). */
+private const val AGAIN_REINSERT_OFFSET = 4
 
 data class StudyUiState(
   val isLoading: Boolean = true,
@@ -24,33 +35,31 @@ data class StudyUiState(
   val isFlipped: Boolean = false,
   val reviewedInSession: Int = 0,
   val againInSession: Int = 0,
+  /** Cards in the queue still due (reviews + today's new cards). */
   val dueRemainingInDeck: Int = 0,
-  val totalInCategory: Int = 0,
+  /** Never-studied cards held back today by the daily new-card limit. */
+  val newCardsHeldBack: Int = 0,
   val isSessionComplete: Boolean = false,
   val includeAheadMode: Boolean = false,
+  /** Interval each rating would give the current card, computed when the card is shown. */
+  val intervalPreviews: Map<AnkiRating, IntervalPreview> = emptyMap(),
 ) {
   val currentCard: QuestionWithProgress?
     get() = queue.getOrNull(currentIndex)
-
-  fun intervalPreviews(): Map<AnkiRating, String> {
-    val progress = currentCard?.progress
-    return AnkiRating.entries.associateWith { rating ->
-      SM2Scheduler.previewIntervalLabel(progress, rating)
-    }
-  }
 }
 
 class StudyViewModel(
   private val repository: PermitRepository,
-  private val nowMillisProvider: () -> Long = { System.currentTimeMillis() },
+  private val settings: SettingsStore = InMemorySettingsStore(),
+  private val nowMillisProvider: () -> Long = System::currentTimeMillis,
+  private val random: Random = Random.Default,
 ) : ViewModel() {
 
   private val _uiState = MutableStateFlow(StudyUiState())
   val uiState: StateFlow<StudyUiState> = _uiState.asStateFlow()
 
   private var loadJob: Job? = null
-  private var pendingPersistJob: Job? = null
-  private val activePersistJobs = mutableSetOf<Job>()
+  private val persistQueue = SerialJobQueue(viewModelScope)
 
   init {
     loadDeck(category = null, includeAhead = false)
@@ -64,10 +73,7 @@ class StudyViewModel(
     loadDeck(category = _uiState.value.selectedCategory, includeAhead = true)
   }
 
-  fun startSessionWithCategory(category: HandbookCategory?) {
-    loadDeck(category = category, includeAhead = false)
-  }
-
+  /** Re-queries the deck when returning to a finished session, so newly due cards show up. */
   fun refreshIfSessionComplete() {
     val state = _uiState.value
     if (!state.isLoading && state.isSessionComplete) {
@@ -75,54 +81,72 @@ class StudyViewModel(
     }
   }
 
+  /** Drops unsaved reviews; used right before wiping all progress. */
   suspend fun cancelPendingPersistAndWait() {
     loadJob?.cancel()
-    val jobs = synchronized(activePersistJobs) { activePersistJobs.toList() }
-    jobs.forEach { it.cancel() }
-    jobs.joinAll()
-    pendingPersistJob = null
+    persistQueue.cancelAndJoinAll()
   }
+
+  /** Latest time a card may be scheduled: the day before the learner's test, if one is set. */
+  private fun dueCap(): Long? =
+    settings.testDateMillis.value?.let { it - FsrsScheduler.MILLIS_PER_DAY }
+
+  private fun previewsFor(card: QuestionWithProgress?, now: Long): Map<AnkiRating, IntervalPreview> =
+    if (card == null) emptyMap()
+    else AnkiRating.entries.associateWith { FsrsScheduler.preview(card.progress, it, now, dueCap()) }
 
   private fun loadDeck(category: HandbookCategory?, includeAhead: Boolean) {
     loadJob?.cancel()
     loadJob =
       viewModelScope.launch {
         _uiState.update { it.copy(isLoading = true, selectedCategory = category) }
-        pendingPersistJob?.join()
+        // Make sure ratings from the previous session are persisted before re-reading.
+        persistQueue.awaitIdle()
         repository.ensureSeeded()
         val all = repository.questionsWithProgress.first()
         val now = nowMillisProvider()
-        val filtered =
-          if (category == null) all else all.filter { it.question.category == category }
+        val filtered = if (category == null) all else all.filter { it.question.category == category }
 
-        val dueItems =
+        // Reviews first (most-lapsed, then most overdue), including cards missed in exams.
+        val reviews =
           filtered
-            .filter {
-              val p = it.progress
-              p == null || p.dueTimestamp <= now
-            }
+            .filter { it.progress.isReviewDue(now) || it.progress.isExamMissedNew }
             .sortedWith(
               compareByDescending<QuestionWithProgress> { it.progress?.lapses ?: 0 }
                 .thenBy { it.progress?.dueTimestamp ?: 0L }
             )
+        val reviewIds = reviews.map { it.question.id }.toSet()
+        // The daily limit counts cards introduced across all topics, not just this one.
+        val allowance = newCardsAllowedToday(all.map { it.progress }, now)
+        val newCandidates =
+          interleaveByCategory(filtered.filter { it.progress.isNew && it.question.id !in reviewIds })
+        val newToday = newCandidates.take(allowance)
 
-        val queue = if (includeAhead) filtered.shuffled() else dueItems
+        val queue =
+          if (includeAhead) interleaveByCategory(filtered.shuffled(random)) else reviews + newToday
 
         _uiState.value =
           StudyUiState(
             isLoading = false,
             selectedCategory = category,
             queue = queue,
-            currentIndex = 0,
-            isFlipped = false,
-            reviewedInSession = 0,
-            againInSession = 0,
-            dueRemainingInDeck = dueItems.size,
-            totalInCategory = filtered.size,
+            dueRemainingInDeck = reviews.size + newToday.size,
+            newCardsHeldBack = if (includeAhead) 0 else newCandidates.size - newToday.size,
             isSessionComplete = queue.isEmpty(),
             includeAheadMode = includeAhead,
+            intervalPreviews = previewsFor(queue.firstOrNull(), now),
           )
       }
+  }
+
+  /** Round-robins across topics so a session mixes subjects instead of doing one at a time. */
+  private fun interleaveByCategory(items: List<QuestionWithProgress>): List<QuestionWithProgress> {
+    val buckets = items.groupBy { it.question.category }.values.map { ArrayDeque(it) }
+    val out = ArrayList<QuestionWithProgress>(items.size)
+    while (out.size < items.size) {
+      buckets.forEach { bucket -> bucket.removeFirstOrNull()?.let(out::add) }
+    }
+    return out
   }
 
   fun flipCard() {
@@ -137,48 +161,38 @@ class StudyViewModel(
     val card = state.currentCard ?: return
 
     val now = nowMillisProvider()
-    val updatedProgress =
-      SM2Scheduler.schedule(card.progress, card.question.id, rating, now)
-    val updatedCard = card.copy(progress = updatedProgress)
+    val cap = dueCap()
+    val isAgain = rating == AnkiRating.AGAIN
+    val wasDue = card.progress.isDue(now)
 
-    val wasDue = card.progress == null || card.progress.dueTimestamp <= now
-    val mutableQueue = state.queue.toMutableList()
-    val nextIndex = state.currentIndex + 1
-
-    // Anki-style: "Again" re-inserts the card a few slots later in this session
-    if (rating == AnkiRating.AGAIN) {
-      val insertPos = (state.currentIndex + 4).coerceAtMost(mutableQueue.size)
-      mutableQueue.add(insertPos, updatedCard)
+    val queue = state.queue.toMutableList()
+    if (isAgain) {
+      val updatedCard =
+        card.copy(progress = FsrsScheduler.schedule(card.progress, card.question.id, rating, now, cap))
+      queue.add((state.currentIndex + AGAIN_REINSERT_OFFSET).coerceAtMost(queue.size), updatedCard)
     }
 
     val nextDueRemaining =
       when {
-        !wasDue && rating == AnkiRating.AGAIN -> state.dueRemainingInDeck + 1
-        wasDue && rating != AnkiRating.AGAIN -> (state.dueRemainingInDeck - 1).coerceAtLeast(0)
+        !wasDue && isAgain -> state.dueRemainingInDeck + 1
+        wasDue && !isAgain -> (state.dueRemainingInDeck - 1).coerceAtLeast(0)
         else -> state.dueRemainingInDeck
       }
+    val nextIndex = state.currentIndex + 1
 
-    val isDone = nextIndex >= mutableQueue.size
     _uiState.update {
       it.copy(
-        queue = mutableQueue,
+        queue = queue,
         currentIndex = nextIndex,
         isFlipped = false,
         reviewedInSession = it.reviewedInSession + 1,
-        againInSession = if (rating == AnkiRating.AGAIN) it.againInSession + 1 else it.againInSession,
+        againInSession = it.againInSession + if (isAgain) 1 else 0,
         dueRemainingInDeck = nextDueRemaining,
-        isSessionComplete = isDone,
+        isSessionComplete = nextIndex >= queue.size,
+        intervalPreviews = previewsFor(queue.getOrNull(nextIndex), now),
       )
     }
 
-    val previousPersist = pendingPersistJob
-    val newJob =
-      viewModelScope.launch {
-        previousPersist?.join()
-        repository.recordAnkiReview(card.question.id, rating, now)
-      }
-    synchronized(activePersistJobs) { activePersistJobs.add(newJob) }
-    newJob.invokeOnCompletion { synchronized(activePersistJobs) { activePersistJobs.remove(newJob) } }
-    pendingPersistJob = newJob
+    persistQueue.enqueue { repository.recordAnkiReview(card.question.id, rating, now, cap) }
   }
 }

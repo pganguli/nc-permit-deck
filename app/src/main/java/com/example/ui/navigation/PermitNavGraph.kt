@@ -1,5 +1,6 @@
 package com.example.ui.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -30,28 +31,38 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import android.content.Intent
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.core.content.FileProvider
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.R
 import com.example.model.HandbookCategory
+import com.example.ui.screens.ExamActions
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.MockExamScreen
 import com.example.ui.screens.ProgressScreen
 import com.example.ui.screens.SignsGuideScreen
 import com.example.ui.screens.StudyScreen
-import com.example.ui.theme.CarolinaBlue
 import com.example.ui.theme.CarolinaBlueContainer
 import com.example.ui.theme.TarHeelNavy
+import com.example.ui.viewmodel.AnkiExportState
+import com.example.ui.viewmodel.ExamPhase
 import com.example.ui.viewmodel.ExamViewModel
 import com.example.ui.viewmodel.HomeViewModel
 import com.example.ui.viewmodel.ProgressViewModel
@@ -69,7 +80,7 @@ import kotlinx.serialization.Serializable
 @Serializable object SignsGuideRoute
 
 private data class TopLevelTab(
-  val label: String,
+  @StringRes val label: Int,
   val route: Any,
   val selectedIcon: ImageVector,
   val unselectedIcon: ImageVector,
@@ -78,10 +89,10 @@ private data class TopLevelTab(
 
 private val TopLevelTabs =
   listOf(
-    TopLevelTab("Home", HomeRoute, Icons.Filled.Home, Icons.Outlined.Home, "nav_home"),
-    TopLevelTab("Study", StudyRoute, Icons.Filled.Style, Icons.Outlined.Style, "nav_study"),
-    TopLevelTab("Mock Test", MockExamRoute, Icons.Filled.Quiz, Icons.Outlined.Quiz, "nav_mock_test"),
-    TopLevelTab("Progress", ProgressRoute, Icons.Filled.BarChart, Icons.Outlined.BarChart, "nav_progress"),
+    TopLevelTab(R.string.nav_home, HomeRoute, Icons.Filled.Home, Icons.Outlined.Home, "nav_home"),
+    TopLevelTab(R.string.nav_study, StudyRoute, Icons.Filled.Style, Icons.Outlined.Style, "nav_study"),
+    TopLevelTab(R.string.nav_test, MockExamRoute, Icons.Filled.Quiz, Icons.Outlined.Quiz, "nav_mock_test"),
+    TopLevelTab(R.string.nav_progress, ProgressRoute, Icons.Filled.BarChart, Icons.Outlined.BarChart, "nav_progress"),
   )
 
 @Composable
@@ -108,18 +119,36 @@ fun PermitAppShell(
   }
 
   val openStudyForCategory: (HandbookCategory?) -> Unit = { category ->
-    studyViewModel.startSessionWithCategory(category)
+    studyViewModel.selectCategory(category)
     navigateToTab(StudyRoute)
   }
 
+  // Starting from Home/Progress never discards a test that's already underway; the user is taken
+  // back to it instead.
   val openOfficialExam: () -> Unit = {
-    examViewModel.startOfficialExam()
+    if (!examViewModel.isInProgress) examViewModel.startOfficialExam()
     navigateToTab(MockExamRoute)
   }
 
   val openWeakDrill: (HandbookCategory?) -> Unit = { category ->
-    examViewModel.startWeakTopicDrill(category = category, timerEnabled = true)
+    if (!examViewModel.isInProgress) {
+      examViewModel.startWeakTopicDrill(category = category, timerEnabled = true)
+    }
     navigateToTab(MockExamRoute)
+  }
+
+  val navHost: @Composable (Modifier) -> Unit = { modifier ->
+    PermitNavHost(
+      navController = navController,
+      homeViewModel = homeViewModel,
+      studyViewModel = studyViewModel,
+      examViewModel = examViewModel,
+      progressViewModel = progressViewModel,
+      onStartStudy = openStudyForCategory,
+      onStartOfficialExam = openOfficialExam,
+      onStartWeakDrill = openWeakDrill,
+      modifier = modifier,
+    )
   }
 
   BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -141,13 +170,8 @@ fun PermitAppShell(
                 NavigationBarItem(
                   selected = selected,
                   onClick = { navigateToTab(tab.route) },
-                  icon = {
-                    Icon(
-                      imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                      contentDescription = tab.label,
-                    )
-                  },
-                  label = { Text(tab.label) },
+                  icon = { TabIcon(tab, selected) },
+                  label = { Text(stringResource(tab.label)) },
                   modifier = Modifier.testTag(tab.testTag),
                   colors =
                     NavigationBarItemDefaults.colors(
@@ -163,24 +187,10 @@ fun PermitAppShell(
           }
         },
       ) { innerPadding ->
-        PermitNavHost(
-          navController = navController,
-          homeViewModel = homeViewModel,
-          studyViewModel = studyViewModel,
-          examViewModel = examViewModel,
-          progressViewModel = progressViewModel,
-          onStartStudy = openStudyForCategory,
-          onStartOfficialExam = openOfficialExam,
-          onStartWeakDrill = openWeakDrill,
-          modifier = Modifier.fillMaxSize().padding(innerPadding),
-        )
+        navHost(Modifier.fillMaxSize().padding(innerPadding))
       }
     } else {
-      Row(
-        modifier =
-          Modifier.fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-      ) {
+      Row(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         if (showChrome) {
           NavigationRail(
             containerColor = MaterialTheme.colorScheme.surface,
@@ -191,13 +201,8 @@ fun PermitAppShell(
               NavigationRailItem(
                 selected = selected,
                 onClick = { navigateToTab(tab.route) },
-                icon = {
-                  Icon(
-                    imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                    contentDescription = tab.label,
-                  )
-                },
-                label = { Text(tab.label) },
+                icon = { TabIcon(tab, selected) },
+                label = { Text(stringResource(tab.label)) },
                 modifier = Modifier.testTag(tab.testTag),
                 colors =
                   NavigationRailItemDefaults.colors(
@@ -215,17 +220,7 @@ fun PermitAppShell(
           modifier = Modifier.weight(1f).fillMaxHeight(),
           contentAlignment = Alignment.TopCenter,
         ) {
-          PermitNavHost(
-            navController = navController,
-            homeViewModel = homeViewModel,
-            studyViewModel = studyViewModel,
-            examViewModel = examViewModel,
-            progressViewModel = progressViewModel,
-            onStartStudy = openStudyForCategory,
-            onStartOfficialExam = openOfficialExam,
-            onStartWeakDrill = openWeakDrill,
-            modifier = Modifier.fillMaxSize().widthIn(max = 840.dp),
-          )
+          navHost(Modifier.fillMaxSize().widthIn(max = 840.dp))
         }
       }
     }
@@ -233,8 +228,16 @@ fun PermitAppShell(
 }
 
 @Composable
+private fun TabIcon(tab: TopLevelTab, selected: Boolean) {
+  Icon(
+    imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+    contentDescription = null, // the visible label already names the tab
+  )
+}
+
+@Composable
 private fun PermitNavHost(
-  navController: androidx.navigation.NavHostController,
+  navController: NavHostController,
   homeViewModel: HomeViewModel,
   studyViewModel: StudyViewModel,
   examViewModel: ExamViewModel,
@@ -251,12 +254,16 @@ private fun PermitNavHost(
   ) {
     composable<HomeRoute> {
       val state by homeViewModel.uiState.collectAsStateWithLifecycle()
+      val examState by examViewModel.uiState.collectAsStateWithLifecycle()
       HomeScreen(
         uiState = state,
+        examInProgress = examState.phase == ExamPhase.IN_PROGRESS,
         onStartStudy = onStartStudy,
         onStartOfficialExam = onStartOfficialExam,
+        onResumeExam = onStartOfficialExam,
         onStartWeakDrill = onStartWeakDrill,
         onOpenSignsGuide = { navController.navigate(SignsGuideRoute) },
+        onSetTestDate = homeViewModel::setTestDate,
       )
     }
 
@@ -273,24 +280,47 @@ private fun PermitNavHost(
 
     composable<MockExamRoute> {
       val state by examViewModel.uiState.collectAsStateWithLifecycle()
-      MockExamScreen(
-        uiState = state,
-        onStartOfficialExam = examViewModel::startOfficialExam,
-        onStartWeakDrill = { cat, timer -> examViewModel.startWeakTopicDrill(cat, timer) },
-        onSelectAnswer = examViewModel::selectAnswer,
-        onNextQuestion = examViewModel::nextQuestion,
-        onFinishEarly = examViewModel::finishEarly,
-        onToggleMissedFilter = examViewModel::toggleMissedFilter,
-        onReturnToLobby = examViewModel::returnToLobby,
-      )
+      val actions = remember(examViewModel) {
+        ExamActions(
+          onStartOfficialExam = examViewModel::startOfficialExam,
+          onStartSignsTest = examViewModel::startSignsTest,
+          onStartWeakDrill = { cat, timer -> examViewModel.startWeakTopicDrill(cat, timer) },
+          onSelectAnswer = examViewModel::selectAnswer,
+          onNextQuestion = examViewModel::nextQuestion,
+          onPreviousQuestion = examViewModel::previousQuestion,
+          onGoToQuestion = examViewModel::goToQuestion,
+          onToggleFlag = examViewModel::toggleFlag,
+          onSubmit = examViewModel::finishEarly,
+          onAbandon = examViewModel::abandonExam,
+          onToggleMissedFilter = examViewModel::toggleMissedFilter,
+          onReturnToLobby = examViewModel::returnToLobby,
+        )
+      }
+      MockExamScreen(uiState = state, actions = actions)
     }
 
     composable<ProgressRoute> {
       val state by progressViewModel.uiState.collectAsStateWithLifecycle()
+      val exportState by progressViewModel.exportState.collectAsStateWithLifecycle()
+      val context = LocalContext.current
+      val shareTitle = stringResource(R.string.progress_export_share)
+      LaunchedEffect(exportState) {
+        val ready = exportState as? AnkiExportState.Ready ?: return@LaunchedEffect
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", ready.file)
+        val send =
+          Intent(Intent.ACTION_SEND)
+            .setType("application/apkg")
+            .putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        context.startActivity(Intent.createChooser(send, shareTitle))
+        progressViewModel.consumeExport()
+      }
       ProgressScreen(
         uiState = state,
-        onStudyCategory = { cat -> onStartStudy(cat) },
-        onDrillCategory = { cat -> onStartWeakDrill(cat) },
+        exportState = exportState,
+        onExportToAnki = progressViewModel::exportToAnki,
+        onStudyCategory = onStartStudy,
+        onDrillCategory = onStartWeakDrill,
         onResetProgress = {
           progressViewModel.resetAllProgress(
             beforeClear = {

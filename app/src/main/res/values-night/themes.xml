@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark window background so there is no light flash before Compose draws in dark mode. -->
+    <style name="Theme.NcPermitDeck" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF0B1628</item>
+    </style>
+</resources>

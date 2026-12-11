@@ -8,27 +8,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.R
 
-val OutfitFontFamily = FontFamily(
-  Font(R.font.outfit, FontWeight.Normal),
-  Font(R.font.outfit, FontWeight.Medium),
-  Font(R.font.outfit, FontWeight.SemiBold),
-  Font(R.font.outfit, FontWeight.Bold),
-)
+// Each bundled TTF is a single static Regular face. Registering only that weight lets Compose
+// synthesize Medium/SemiBold/Bold; mapping the same file to heavier weights would suppress it.
+private val OutfitFontFamily = FontFamily(Font(R.font.outfit, FontWeight.Normal))
 
-val PlusJakartaSansFontFamily = FontFamily(
-  Font(R.font.plus_jakarta_sans, FontWeight.Normal),
-  Font(R.font.plus_jakarta_sans, FontWeight.Medium),
-  Font(R.font.plus_jakarta_sans, FontWeight.SemiBold),
-  Font(R.font.plus_jakarta_sans, FontWeight.Bold),
-)
+private val PlusJakartaSansFontFamily = FontFamily(Font(R.font.plus_jakarta_sans, FontWeight.Normal))
 
-val JetBrainsMonoFontFamily = FontFamily(
-  Font(R.font.jetbrains_mono, FontWeight.Normal),
-  Font(R.font.jetbrains_mono, FontWeight.Medium),
-  Font(R.font.jetbrains_mono, FontWeight.Bold),
-)
+private val JetBrainsMonoFontFamily = FontFamily(Font(R.font.jetbrains_mono, FontWeight.Normal))
 
-val AppTypography =
+internal val AppTypography =
   Typography(
     displayLarge =
       TextStyle(
@@ -122,8 +110,8 @@ val AppTypography =
       TextStyle(
         fontFamily = JetBrainsMonoFontFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 14.sp,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
         letterSpacing = 0.2.sp,
       ),
   )

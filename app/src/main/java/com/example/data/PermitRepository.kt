@@ -4,19 +4,16 @@ import com.example.data.local.CardProgressEntity
 import com.example.data.local.ExamAttemptEntity
 import com.example.data.local.PermitDao
 import com.example.data.local.QuestionWithProgress
-import com.example.domain.SM2Scheduler
+import com.example.domain.FsrsScheduler
 import com.example.model.AnkiRating
-import com.example.model.CategoryMastery
-import com.example.model.HandbookCategory
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlin.math.roundToInt
 
 class PermitRepository(private val dao: PermitDao) {
 
   private val seedMutex = Mutex()
+  /** Serializes read-modify-write cycles on card progress so concurrent updates aren't lost. */
   private val progressMutex = Mutex()
   @Volatile private var hasSeeded = false
 
@@ -24,14 +21,10 @@ class PermitRepository(private val dao: PermitDao) {
 
   val examAttempts: Flow<List<ExamAttemptEntity>> = dao.getAllExamAttempts()
 
-  fun categoryMasteries(
-    nowMillisProvider: () -> Long = { System.currentTimeMillis() },
-  ): Flow<List<CategoryMastery>> {
-    return questionsWithProgress.map { items ->
-      computeCategoryMasteries(items, nowMillisProvider())
-    }
-  }
-
+  /**
+   * Upserts the bundled question bank once per process. Using REPLACE means edits to the seed data
+   * ship with app updates without touching the separate card_progress table.
+   */
   suspend fun ensureSeeded() {
     if (hasSeeded) return
     seedMutex.withLock {
@@ -46,11 +39,13 @@ class PermitRepository(private val dao: PermitDao) {
     questionId: String,
     rating: AnkiRating,
     nowMillis: Long = System.currentTimeMillis(),
+    capDueAtMillis: Long? = null,
   ) {
     progressMutex.withLock {
       val existing = dao.getProgressForQuestion(questionId)
-      val updated = SM2Scheduler.schedule(existing, questionId, rating, nowMillis)
-      dao.upsertCardProgress(updated)
+      dao.upsertCardProgress(
+        FsrsScheduler.schedule(existing, questionId, rating, nowMillis, capDueAtMillis)
+      )
     }
   }
 
@@ -63,21 +58,25 @@ class PermitRepository(private val dao: PermitDao) {
       val existing =
         dao.getProgressForQuestion(questionId) ?: CardProgressEntity(questionId = questionId)
       val updated =
-        if (isCorrect) {
+        if (isCorrect && existing.firstReviewedAt > 0L) {
+          // Already a studied flashcard: a correct answer is a successful recall for FSRS, so the
+          // memory model (which depends on time since the last review) stays consistent.
+          FsrsScheduler.schedule(existing, questionId, AnkiRating.GOOD, nowMillis)
+            .copy(examCorrect = existing.examCorrect + 1)
+        } else if (isCorrect) {
           existing.copy(
             totalCorrect = existing.totalCorrect + 1,
+            examCorrect = existing.examCorrect + 1,
             lastReviewedAt = nowMillis,
           )
         } else {
-          // Make missed exam questions due immediately in Anki so weak concepts surface right away
-          existing.copy(
-            repetitions = 0,
-            intervalDays = 0.0,
-            lapses = existing.lapses + 1,
-            totalIncorrect = existing.totalIncorrect + 1,
-            dueTimestamp = nowMillis,
-            lastReviewedAt = nowMillis,
-          )
+          // A miss is a lapse in FSRS terms: weaken the memory and make the card due now so
+          // the concept resurfaces in Study.
+          FsrsScheduler.applyExamMiss(existing, nowMillis)
+            .copy(
+              totalIncorrect = existing.totalIncorrect + 1,
+              examIncorrect = existing.examIncorrect + 1,
+            )
         }
       dao.upsertCardProgress(updated)
     }
@@ -89,73 +88,5 @@ class PermitRepository(private val dao: PermitDao) {
 
   suspend fun resetAllProgress() {
     progressMutex.withLock { dao.clearAllProgressAndAttempts() }
-  }
-
-  companion object {
-    fun computeCategoryMasteries(
-      items: List<QuestionWithProgress>,
-      nowMillis: Long = System.currentTimeMillis(),
-    ): List<CategoryMastery> {
-      val grouped = items.groupBy { it.question.category }
-      return HandbookCategory.entries.map { category ->
-        val list = grouped[category].orEmpty()
-        val total = list.size
-        val reviewed = list.count { (it.progress?.lastReviewedAt ?: 0L) > 0L }
-        val mastered =
-          list.count {
-            val p = it.progress
-            p != null && p.repetitions >= 2 && p.intervalDays >= 3.0 && p.totalIncorrect <= p.totalCorrect
-          }
-        val due =
-          list.count {
-            val p = it.progress
-            p == null || p.dueTimestamp <= nowMillis
-          }
-        val totalCorrect = list.sumOf { it.progress?.totalCorrect ?: 0 }
-        val totalIncorrect = list.sumOf { it.progress?.totalIncorrect ?: 0 }
-        val attempts = totalCorrect + totalIncorrect
-        val accuracyPct = if (attempts > 0) ((totalCorrect * 100.0) / attempts).roundToInt() else null
-
-        val masteryPct =
-          if (total == 0) 0
-          else {
-            val weighted =
-              list.sumOf { item ->
-                val p = item.progress
-                when {
-                  p == null || p.lastReviewedAt == 0L -> 0.0
-                  p.repetitions >= 2 && p.intervalDays >= 3.0 && p.totalIncorrect <= p.totalCorrect -> 1.0
-                  p.totalCorrect > p.totalIncorrect -> 0.6
-                  else -> 0.2
-                }
-              }
-            ((weighted / total) * 100.0).roundToInt().coerceIn(0, 100)
-          }
-
-        val unremediatedLapses =
-          list.count { item ->
-            val p = item.progress
-            p != null && p.lapses > 0 && p.repetitions < 2
-          }
-
-        val needsAttention =
-          (accuracyPct != null && accuracyPct < 75) ||
-            (reviewed > 0 && masteryPct < 50) ||
-            unremediatedLapses >= 2
-
-        CategoryMastery(
-          category = category,
-          totalCards = total,
-          reviewedCards = reviewed,
-          masteredCards = mastered,
-          dueCards = due,
-          totalCorrect = totalCorrect,
-          totalIncorrect = totalIncorrect,
-          masteryPct = masteryPct,
-          accuracyPct = accuracyPct,
-          needsAttention = needsAttention,
-        )
-      }
-    }
   }
 }
