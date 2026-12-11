@@ -6,6 +6,7 @@ import com.example.data.PermitRepository
 import com.example.data.local.ExamAttemptEntity
 import com.example.domain.MasteryCalculator
 import com.example.model.CategoryMastery
+import com.example.model.HandbookCategory
 import kotlin.math.roundToInt
 import com.example.data.export.AnkiPackageExporter
 import java.io.File
@@ -32,6 +33,9 @@ data class ProgressUiState(
   val totalCards: Int = 0,
   val overallAccuracyPct: Int? = null,
   val weakTopicCount: Int = 0,
+  /** The bank's practice pass mark. */
+  val passPercent: Int = 80,
+  val categoriesById: Map<String, HandbookCategory> = emptyMap(),
 )
 
 sealed interface AnkiExportState {
@@ -67,8 +71,8 @@ class ProgressViewModel(
           val questions = repository.questionsWithProgress.first().map { it.question }
           val file =
             withContext(ioDispatcher) {
-              AnkiPackageExporter(nowMillisProvider)
-                .export(questions, File(dir, "NC Permit Deck.apkg"), File(dir, "work"))
+              AnkiPackageExporter(repository.bank, nowMillisProvider)
+                .export(questions, File(dir, "${repository.bank.name} Permit Deck.apkg"), File(dir, "work"))
             }
           AnkiExportState.Ready(file)
         } catch (e: CancellationException) {
@@ -93,7 +97,12 @@ class ProgressViewModel(
           return@combine ProgressUiState(isLoading = true, examAttempts = attempts)
         }
         val masteries =
-          MasteryCalculator.compute(questions, nowMillisProvider())
+          MasteryCalculator.compute(
+              questions,
+              repository.bank.categories,
+              repository.bank.exam.passPercent,
+              nowMillisProvider(),
+            )
             .sortedWith(
               compareByDescending<CategoryMastery> { it.needsAttention }
                 .thenBy { it.accuracyPct ?: 101 }
@@ -112,6 +121,8 @@ class ProgressViewModel(
           overallAccuracyPct =
             if (examAnswered > 0) (examCorrect * 100.0 / examAnswered).roundToInt() else null,
           weakTopicCount = masteries.count { it.needsAttention },
+          passPercent = repository.bank.exam.passPercent,
+          categoriesById = repository.bank.categoriesById,
         )
       }
       .stateIn(

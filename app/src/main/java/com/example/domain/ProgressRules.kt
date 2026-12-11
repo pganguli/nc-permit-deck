@@ -4,15 +4,12 @@ import com.example.data.local.CardProgressEntity
 import java.util.Calendar
 import java.util.TimeZone
 
-/** Practice pass mark used by the app (20 of 25). Not a figure published in the handbook. */
-const val PASSING_SCORE_PERCENT = 80
-
 /** How many never-studied flashcards are introduced per day, so day one isn't an 84-card wall. */
 const val NEW_CARDS_PER_DAY = 20
 
-/** Uses integer cross-multiplication so 20/25 is exactly a pass with no floating-point drift. */
-fun isPassingScore(correct: Int, total: Int): Boolean =
-  total > 0 && correct * 100 >= total * PASSING_SCORE_PERCENT
+/** Uses integer cross-multiplication so 20/25 at 80% is exactly a pass with no floating-point drift. */
+fun isPassingScore(correct: Int, total: Int, passPercent: Int): Boolean =
+  total > 0 && correct * 100 >= total * passPercent
 
 fun scorePercent(correct: Int, total: Int): Int = if (total > 0) correct * 100 / total else 0
 

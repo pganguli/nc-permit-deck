@@ -2,9 +2,7 @@ package com.example
 
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.example.data.NcHandbookSeedData
 import com.example.data.export.AnkiPackageExporter
-import com.example.model.HandbookCategory
 import java.io.File
 import java.nio.file.Files
 import java.util.zip.ZipFile
@@ -22,9 +20,9 @@ class AnkiExportTest {
   @Test
   fun export_writesAValidSchema11CollectionWithOneNotePerFlashcard() {
     val dir = Files.createTempDirectory("apkg").toFile()
-    val questions = NcHandbookSeedData.allQuestions
+    val questions = NC_QUESTIONS
     val apkg =
-      AnkiPackageExporter { 1_765_000_000_000L }
+      AnkiPackageExporter(NC) { 1_765_000_000_000L }
         .export(questions, File(dir, "deck.apkg"), File(dir, "work"))
 
     // Keep a copy for manual/real-Anki verification (app/build/test-artifacts/).
@@ -45,7 +43,7 @@ class AnkiExportTest {
         assertTrue(c.moveToFirst())
         assertEquals(11, c.getInt(0))
         val deckNames = JSONObject(c.getString(1)).let { j -> j.keys().asSequence().map { j.getJSONObject(it).getString("name") }.toSet() }
-        HandbookCategory.entries.forEach { assertTrue(AnkiPackageExporter.deckName(it) in deckNames) }
+        NC.categories.forEach { assertTrue(AnkiPackageExporter.deckName(NC, it) in deckNames) }
         assertEquals(1, JSONObject(c.getString(2)).length())
       }
       db.rawQuery("SELECT COUNT(*), COUNT(DISTINCT guid) FROM notes", null).use { c ->
@@ -63,11 +61,12 @@ class AnkiExportTest {
         val fields = c.getString(0).split('\u001f')
         assertEquals(2, fields.size)
         assertTrue(fields[1].contains(first.flashcardAnswer.take(10)))
-        assertTrue(c.getString(1).contains(first.category.name))
+        assertTrue(c.getString(1).contains(" ${first.category} "))
+        assertTrue("Tags carry the bank's own id", c.getString(1).contains(" ${first.id.substringAfter('/')} "))
       }
       // Each card lives in its topic's subdeck.
       db.rawQuery("SELECT DISTINCT did FROM cards", null).use { c ->
-        assertEquals(HandbookCategory.entries.size, c.count)
+        assertEquals(NC.categories.size, c.count)
       }
     } finally {
       db.close()

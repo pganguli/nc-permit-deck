@@ -3,6 +3,7 @@ package com.example.data.export
 import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import com.example.data.local.QuestionEntity
+import com.example.data.bank.QuestionBank
 import com.example.model.HandbookCategory
 import java.io.File
 import java.security.MessageDigest
@@ -19,7 +20,13 @@ import org.json.JSONObject
  * are derived from question ids, so re-importing an updated export updates notes in place instead
  * of creating duplicates.
  */
-class AnkiPackageExporter(private val nowMillis: () -> Long = System::currentTimeMillis) {
+class AnkiPackageExporter(
+  private val bank: QuestionBank,
+  private val nowMillis: () -> Long = System::currentTimeMillis,
+) {
+  private val rootDeckName = rootDeckName(bank)
+  private val rootDeckId = rootDeckId(bank)
+
 
   fun export(questions: List<QuestionEntity>, outFile: File, workDir: File): File {
     workDir.mkdirs()
@@ -63,9 +70,9 @@ class AnkiPackageExporter(private val nowMillis: () -> Long = System::currentTim
     val now = nowMillis()
     val nowSec = now / 1000
     val decks = JSONObject().put("1", deckJson(1, "Default", nowSec))
-    decks.put(ROOT_DECK_ID.toString(), deckJson(ROOT_DECK_ID, ROOT_DECK_NAME, nowSec))
-    HandbookCategory.entries.forEach { cat ->
-      decks.put(deckId(cat).toString(), deckJson(deckId(cat), deckName(cat), nowSec))
+    decks.put(rootDeckId.toString(), deckJson(rootDeckId, rootDeckName, nowSec))
+    bank.categories.forEach { cat ->
+      decks.put(deckId(bank, cat).toString(), deckJson(deckId(bank, cat), deckName(bank, cat), nowSec))
     }
     val conf =
       JSONObject()
@@ -113,11 +120,12 @@ class AnkiPackageExporter(private val nowMillis: () -> Long = System::currentTim
         null,
         ContentValues().apply {
           put("id", id)
+          // Question ids already include the bank id, so GUIDs are unique across banks.
           put("guid", "ncpermitdeck-${q.id}")
           put("mid", MODEL_ID)
           put("mod", nowSec)
           put("usn", -1)
-          put("tags", " ${q.category.name} ${q.id} ")
+          put("tags", " ${bank.id} ${q.category} ${q.id.substringAfter(QuestionBank.ID_SEPARATOR)} ")
           put("flds", front + FIELD_SEPARATOR + buildBack(q))
           put("sfld", stripHtml(front))
           put("csum", checksum(stripHtml(front)))
@@ -131,7 +139,7 @@ class AnkiPackageExporter(private val nowMillis: () -> Long = System::currentTim
         ContentValues().apply {
           put("id", id)
           put("nid", id)
-          put("did", deckId(q.category))
+          put("did", bank.category(q.category)?.let { deckId(bank, it) } ?: rootDeckId)
           put("ord", 0)
           put("mod", nowSec)
           put("usn", -1)
@@ -157,7 +165,7 @@ class AnkiPackageExporter(private val nowMillis: () -> Long = System::currentTim
   private fun buildBack(q: QuestionEntity): String =
     "<div class=answer>${escape(q.flashcardAnswer)}</div>" +
       "<div class=explanation>${escape(q.explanation)}</div>" +
-      "<div class=source>NC Driver Handbook · ${escape(q.handbookSection)}</div>"
+      "<div class=source>${escape(bank.source.title)} · ${escape(q.handbookSection)}</div>"
 
   private fun deckJson(id: Long, name: String, modSec: Long) =
     JSONObject()
@@ -171,7 +179,7 @@ class AnkiPackageExporter(private val nowMillis: () -> Long = System::currentTim
       .put("timeToday", JSONArray().put(0).put(0))
       .put("collapsed", false)
       .put("browserCollapsed", false)
-      .put("desc", if (id == ROOT_DECK_ID) ROOT_DECK_DESC else "")
+      .put("desc", if (id == rootDeckId) rootDeckDescription() else "")
       .put("dyn", 0)
       .put("conf", 1)
       .put("extendNew", 0)
@@ -198,12 +206,12 @@ class AnkiPackageExporter(private val nowMillis: () -> Long = System::currentTim
         .put("bafmt", "")
     return JSONObject()
       .put("id", MODEL_ID)
-      .put("name", "NC Permit Deck (Basic)")
+      .put("name", "Permit Deck (Basic)")
       .put("type", 0)
       .put("mod", modSec)
       .put("usn", -1)
       .put("sortf", 0)
-      .put("did", ROOT_DECK_ID)
+      .put("did", rootDeckId)
       .put("tmpls", JSONArray().put(template))
       .put("flds", JSONArray().put(field("Front", 0)).put(field("Back", 1)))
       .put("css", CARD_CSS)
@@ -256,19 +264,31 @@ class AnkiPackageExporter(private val nowMillis: () -> Long = System::currentTim
           .put("leechAction", 1),
       )
 
+  private fun rootDeckDescription(): String {
+    val edition = bank.source.edition?.let { " ($it)" }.orEmpty()
+    return escape("Flashcards from the Permit Deck app, grounded in the ${bank.source.title}$edition.")
+  }
+
   companion object {
-    const val ROOT_DECK_NAME = "NC Permit Deck"
-    private const val ROOT_DECK_DESC =
-      "Flashcards from the NC Permit Deck app, grounded in the North Carolina Driver Handbook."
     private const val FIELD_SEPARATOR = "\u001f"
     // Fixed ids keep the deck and note type stable across exports, so re-imports merge cleanly.
     private const val MODEL_ID = 1_733_900_000_001L
-    private const val ROOT_DECK_ID = 1_733_900_000_100L
+    private const val ROOT_DECK_ID_BASE = 1_733_900_000_100L
     private const val ID_BASE = 1_733_900_100_000L
+    /** Deck ids reserved per bank: the root deck plus one per category. */
+    private const val DECK_ID_BLOCK = 1_000L
 
-    fun deckName(category: HandbookCategory) = "$ROOT_DECK_NAME::${category.title}"
+    fun rootDeckName(bank: QuestionBank) = "${bank.name} Permit Deck"
 
-    fun deckId(category: HandbookCategory) = ROOT_DECK_ID + 1 + category.ordinal
+    fun deckName(bank: QuestionBank, category: HandbookCategory) =
+      "${rootDeckName(bank)}::${category.title}"
+
+    /** Derived from the bank id (String.hashCode is stable), so each bank's decks keep their ids. */
+    fun rootDeckId(bank: QuestionBank): Long =
+      ROOT_DECK_ID_BASE + Math.floorMod(bank.id.hashCode(), 1_000_000) * DECK_ID_BLOCK
+
+    fun deckId(bank: QuestionBank, category: HandbookCategory): Long =
+      rootDeckId(bank) + 1 + bank.categories.indexOf(category)
 
     private fun escape(s: String) =
       s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")

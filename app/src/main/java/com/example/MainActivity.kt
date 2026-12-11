@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.PermitRepository
 import com.example.data.SharedPrefsSettingsStore
+import com.example.data.bank.QuestionBanks
 import com.example.data.local.PermitDatabase
 import com.example.ui.navigation.PermitAppShell
 import com.example.ui.theme.NcPermitTheme
@@ -24,7 +25,8 @@ class MainActivity : ComponentActivity() {
     enableEdgeToEdge()
 
     val database = PermitDatabase.getInstance(applicationContext)
-    val repository = PermitRepository(database.permitDao())
+    val bank = QuestionBanks.load(applicationContext)
+    val repository = PermitRepository(database.permitDao(), bank)
     val factory =
       permitViewModelFactory(
         repository = repository,
@@ -35,6 +37,7 @@ class MainActivity : ComponentActivity() {
     setContent {
       NcPermitTheme {
         PermitAppShell(
+          bank = bank,
           homeViewModel = viewModel<HomeViewModel>(factory = factory),
           studyViewModel = viewModel<StudyViewModel>(factory = factory),
           examViewModel = viewModel<ExamViewModel>(factory = factory),

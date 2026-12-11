@@ -1,16 +1,14 @@
 package com.example.domain
 
+import com.example.data.bank.QuestionBank
 import com.example.data.local.QuestionEntity
 import com.example.data.local.QuestionWithProgress
-import com.example.model.HandbookCategory
 import com.example.model.TrafficSignType
 import kotlin.math.ceil
 import kotlin.random.Random
 
 object ExamGenerator {
-  const val OFFICIAL_EXAM_SIZE = 25
   const val DRILL_SIZE = 10
-  private const val PER_CATEGORY_IN_OFFICIAL = 3
   /** An untargeted weak-topic drill never takes more than this share from a single topic. */
   private const val MAX_DRILL_SHARE_PER_CATEGORY = 0.6
   /** Questions answered correctly this recently are pushed to the back of drills. */
@@ -18,50 +16,55 @@ object ExamGenerator {
   const val SIGN_QUESTION_ID_PREFIX = "signtest_"
 
   /**
-   * Builds a 25-question practice knowledge test balanced across all 8 handbook categories, so no
-   * category is ever omitted. Options are shuffled so answer position can't be memorized.
+   * Builds a full practice knowledge test (the bank's question count) balanced across all of the
+   * bank's categories, so none is ever omitted. Options are shuffled so answer position can't be
+   * memorized.
    */
   fun generateOfficial25(
     allItems: List<QuestionWithProgress>,
+    bank: QuestionBank,
     random: Random = Random.Default,
   ): List<QuestionEntity> {
     if (allItems.isEmpty()) return emptyList()
+    val examSize = bank.exam.questionCount
+    val perCategory = (examSize / bank.categories.size).coerceAtLeast(1)
+    val signsCategory = bank.exam.signsTest?.category
     val byCategory = allItems.groupBy { it.question.category }
     val selected = mutableListOf<QuestionWithProgress>()
 
-    // 3 questions from each of the 8 categories = 24 questions
-    HandbookCategory.entries.forEach { category ->
+    // An even share from each category (3 each for 25 questions over 8 topics)...
+    bank.categories.forEach { category ->
       val prioritized =
-        byCategory[category].orEmpty().shuffled(random).sortedByDescending { item ->
+        byCategory[category.id].orEmpty().shuffled(random).sortedByDescending { item ->
           val p = item.progress
           (p?.totalIncorrect ?: 0) * 3 + if (p.isReviewed) 0 else 2
         }
-      selected.addAll(prioritized.take(PER_CATEGORY_IN_OFFICIAL))
+      selected.addAll(prioritized.take(perCategory))
     }
 
-    // Fill the remainder (normally just the 25th) favouring signs and previously missed questions
+    // ...then fill the remainder favouring signs and previously missed questions.
     val selectedIds = selected.map { it.question.id }.toSet()
     val remaining =
       allItems
         .filter { it.question.id !in selectedIds }
         .shuffled(random)
         .sortedByDescending { item ->
-          val signBoost = if (item.question.category == HandbookCategory.SIGNS_MARKINGS) 2 else 0
+          val signBoost = if (item.question.category == signsCategory) 2 else 0
           signBoost + (item.progress?.totalIncorrect ?: 0) * 3
         }
-    selected.addAll(remaining.take((OFFICIAL_EXAM_SIZE - selected.size).coerceAtLeast(0)))
+    selected.addAll(remaining.take((examSize - selected.size).coerceAtLeast(0)))
 
-    return selected.map { it.question.withShuffledOptions(random) }.shuffled(random)
+    return selected.take(examSize).map { it.question.withShuffledOptions(random) }.shuffled(random)
   }
 
   /**
-   * Builds a focused drill targeting either one handbook category or the learner's weakest topics.
+   * Builds a focused drill targeting either one category (by id) or the learner's weakest topics.
    * Untargeted drills mix topics (no single topic above 60%), and questions the learner just got
    * right are deprioritized so repeated drills don't keep serving the same handful of items.
    */
   fun generateWeakTopicDrill(
     allItems: List<QuestionWithProgress>,
-    targetCategory: HandbookCategory? = null,
+    targetCategory: String? = null,
     count: Int = DRILL_SIZE,
     nowMillis: Long = System.currentTimeMillis(),
     random: Random = Random.Default,
@@ -91,8 +94,7 @@ object ExamGenerator {
     // Rank categories by weakness (highest error rate / lapses, then least mastered)
     val byCategory = allItems.groupBy { it.question.category }
     val categoryWeakness =
-      HandbookCategory.entries.associateWith { cat ->
-        val items = byCategory[cat].orEmpty()
+      byCategory.mapValues { (_, items) ->
         val wrong = items.sumOf { it.progress?.totalIncorrect ?: 0 }
         val correct = items.sumOf { it.progress?.totalCorrect ?: 0 }
         val lapses = items.sumOf { it.progress?.lapses ?: 0 }
@@ -110,7 +112,7 @@ object ExamGenerator {
       }
 
     val perCategoryCap = ceil(count * MAX_DRILL_SHARE_PER_CATEGORY).toInt().coerceAtLeast(1)
-    val taken = mutableMapOf<HandbookCategory, Int>()
+    val taken = mutableMapOf<String, Int>()
     val picked = mutableListOf<QuestionEntity>()
     for (item in ranked) {
       if (picked.size == count) break
@@ -128,30 +130,37 @@ object ExamGenerator {
   }
 
   /**
-   * Practice signs test: one question per handbook sign, shown as a graphic with no wording, asking
-   * what it means. Distractors are other signs' meanings (never the other railroad sign, whose
-   * meaning overlaps). These questions are synthetic and are not tracked as flashcards.
+   * Practice signs test: one question per sign in the bank, shown as a graphic with no wording,
+   * asking what it means. Distractors are other signs' meanings (never the other railroad sign,
+   * whose meaning overlaps). These questions are synthetic and are not tracked as flashcards.
+   * Empty if the bank has no signs test.
    */
-  fun generateSignsTest(random: Random = Random.Default): List<QuestionEntity> {
-    val signs = TrafficSignType.entries
+  fun generateSignsTest(bank: QuestionBank, random: Random = Random.Default): List<QuestionEntity> {
+    val rules = bank.exam.signsTest ?: return emptyList()
+    val signs = bank.signTexts
+    if (signs.size < 4) return emptyList()
     val railroad = setOf(TrafficSignType.RAILROAD_CIRCLE, TrafficSignType.RAILROAD_CROSSBUCK)
-    return signs.shuffled(random).map { sign ->
+    return signs.shuffled(random).map { entry ->
+      val (sign, text) = entry
       val pool =
-        signs.filter { it != sign && !(sign in railroad && it in railroad) }.shuffled(random)
-      val options = (listOf(sign) + pool.take(3)).shuffled(random)
+        signs
+          .filter { (other, _) -> other != sign && !(sign in railroad && other in railroad) }
+          .shuffled(random)
+      val options = (listOf(entry) + pool.take(3)).shuffled(random).map { it.second.shortMeaning }
       QuestionEntity(
         id = SIGN_QUESTION_ID_PREFIX + sign.name,
-        category = HandbookCategory.SIGNS_MARKINGS,
-        handbookSection = "Ch. 5 — Traffic Signs (pp. 83–87)",
+        bankId = bank.id,
+        category = rules.category,
+        handbookSection = rules.source,
         flashcardPrompt = "",
-        flashcardAnswer = sign.shortMeaning,
+        flashcardAnswer = text.shortMeaning,
         questionText = "What does this sign mean?",
-        optionA = options[0].shortMeaning,
-        optionB = options[1].shortMeaning,
-        optionC = options[2].shortMeaning,
-        optionD = options[3].shortMeaning,
-        correctIndex = options.indexOf(sign),
-        explanation = "${sign.label}: ${sign.meaning}",
+        optionA = options[0],
+        optionB = options[1],
+        optionC = options[2],
+        optionD = options[3],
+        correctIndex = options.indexOf(text.shortMeaning),
+        explanation = "${sign.label}: ${text.meaning}",
         signType = sign,
       )
     }

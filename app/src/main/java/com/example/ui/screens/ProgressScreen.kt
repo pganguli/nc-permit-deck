@@ -47,7 +47,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.ExamAttemptEntity
-import com.example.domain.PASSING_SCORE_PERCENT
 import com.example.domain.isPassingScore
 import com.example.domain.scorePercent
 import com.example.model.CategoryMastery
@@ -76,7 +75,7 @@ fun ProgressScreen(
 ) {
   // Hoisted above the loading early-return so dialog/sheet state survives a reload.
   var showResetDialog by rememberSaveable { mutableStateOf(false) }
-  var selectedCategory by rememberSaveable { mutableStateOf<HandbookCategory?>(null) }
+  var selectedCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
   val formatter = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT) }
 
   if (uiState.isLoading) {
@@ -108,18 +107,18 @@ fun ProgressScreen(
     )
   }
 
-  selectedCategory
-    ?.let { cat -> uiState.categoryMasteries.firstOrNull { it.category == cat } }
+  selectedCategoryId
+    ?.let { id -> uiState.categoryMasteries.firstOrNull { it.category.id == id } }
     ?.let { mastery ->
-      ModalBottomSheet(onDismissRequest = { selectedCategory = null }) {
+      ModalBottomSheet(onDismissRequest = { selectedCategoryId = null }) {
         CategorySheet(
           mastery = mastery,
           onStudy = {
-            selectedCategory = null
+            selectedCategoryId = null
             onStudyCategory(mastery.category)
           },
           onDrill = {
-            selectedCategory = null
+            selectedCategoryId = null
             onDrillCategory(mastery.category)
           },
         )
@@ -190,7 +189,7 @@ fun ProgressScreen(
           Column {
             uiState.categoryMasteries.forEachIndexed { index, mastery ->
               if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-              TopicRow(mastery) { selectedCategory = mastery.category }
+              TopicRow(mastery, uiState.passPercent) { selectedCategoryId = mastery.category.id }
             }
           }
         }
@@ -220,7 +219,12 @@ fun ProgressScreen(
             Column {
               uiState.examAttempts.take(5).forEachIndexed { index, attempt ->
                 if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                AttemptRow(attempt, formatter.format(Date(attempt.timestamp)))
+                AttemptRow(
+                  attempt = attempt,
+                  dateText = formatter.format(Date(attempt.timestamp)),
+                  passPercent = uiState.passPercent,
+                  topicTitle = uiState.categoriesById[attempt.categoryFilter]?.shortTitle,
+                )
               }
             }
           }
@@ -298,7 +302,7 @@ private fun CategorySheet(mastery: CategoryMastery, onStudy: () -> Unit, onDrill
       text =
         stringResource(
           R.string.progress_sheet_summary,
-          mastery.category.handbookChapter,
+          mastery.category.source,
           mastery.masteredCards,
           mastery.totalCards,
         ),
@@ -321,11 +325,11 @@ private fun CategorySheet(mastery: CategoryMastery, onStudy: () -> Unit, onDrill
 }
 
 @Composable
-private fun TopicRow(mastery: CategoryMastery, onClick: () -> Unit) {
+private fun TopicRow(mastery: CategoryMastery, passPercent: Int, onClick: () -> Unit) {
   val color =
     when {
       mastery.needsAttention -> HardAmber
-      mastery.masteryPct >= PASSING_SCORE_PERCENT -> GoodGreen
+      mastery.masteryPct >= passPercent -> GoodGreen
       else -> BrandAccent
     }
   Column(
@@ -334,7 +338,7 @@ private fun TopicRow(mastery: CategoryMastery, onClick: () -> Unit) {
         .heightIn(min = 48.dp)
         .clickable(onClick = onClick)
         .padding(horizontal = 16.dp, vertical = 14.dp)
-        .testTag("progress_category_${mastery.category.name}"),
+        .testTag("progress_category_${mastery.category.id}"),
     verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     Row(
@@ -375,9 +379,15 @@ private fun TopicRow(mastery: CategoryMastery, onClick: () -> Unit) {
 }
 
 @Composable
-private fun AttemptRow(attempt: ExamAttemptEntity, dateText: String) {
+private fun AttemptRow(
+  attempt: ExamAttemptEntity,
+  dateText: String,
+  passPercent: Int,
+  /** Short title of the drilled topic, for topic drills. */
+  topicTitle: String?,
+) {
   val pct = scorePercent(attempt.correctCount, attempt.totalQuestions)
-  val passed = isPassingScore(attempt.correctCount, attempt.totalQuestions)
+  val passed = isPassingScore(attempt.correctCount, attempt.totalQuestions, passPercent)
   Row(
     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
     horizontalArrangement = Arrangement.SpaceBetween,
@@ -393,7 +403,7 @@ private fun AttemptRow(attempt: ExamAttemptEntity, dateText: String) {
             ExamMode.CATEGORY_DRILL ->
               stringResource(
                 R.string.mode_topic_drill,
-                attempt.categoryFilter?.shortTitle ?: stringResource(R.string.mode_topic_fallback),
+                topicTitle ?: stringResource(R.string.mode_topic_fallback),
               )
           },
         style = MaterialTheme.typography.titleSmall,

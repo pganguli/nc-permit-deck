@@ -31,6 +31,8 @@ private const val AGAIN_REINSERT_OFFSET = 4
 
 data class StudyUiState(
   val isLoading: Boolean = true,
+  /** The bank's topics, for the topic picker. */
+  val categories: List<HandbookCategory> = emptyList(),
   val selectedCategory: HandbookCategory? = null,
   val queue: List<QuestionWithProgress> = emptyList(),
   val currentIndex: Int = 0,
@@ -57,7 +59,7 @@ class StudyViewModel(
   private val random: Random = Random.Default,
 ) : ViewModel() {
 
-  private val _uiState = MutableStateFlow(StudyUiState())
+  private val _uiState = MutableStateFlow(StudyUiState(categories = repository.bank.categories))
   val uiState: StateFlow<StudyUiState> = _uiState.asStateFlow()
 
   private var loadJob: Job? = null
@@ -124,7 +126,7 @@ class StudyViewModel(
         repository.ensureSeeded()
         val all = repository.questionsWithProgress.first()
         val now = nowMillisProvider()
-        val filtered = if (category == null) all else all.filter { it.question.category == category }
+        val filtered = if (category == null) all else all.filter { it.question.category == category.id }
 
         // Reviews first (most-lapsed, then most overdue), including cards missed in exams.
         val reviews =
@@ -147,6 +149,7 @@ class StudyViewModel(
         _uiState.value =
           StudyUiState(
             isLoading = false,
+            categories = repository.bank.categories,
             selectedCategory = category,
             queue = queue,
             dueRemainingInDeck = reviews.size + newToday.size,

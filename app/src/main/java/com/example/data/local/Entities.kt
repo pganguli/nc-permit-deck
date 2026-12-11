@@ -3,16 +3,22 @@ package com.example.data.local
 import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
 import com.example.model.ExamMode
-import com.example.model.HandbookCategory
 import com.example.model.TrafficSignType
 
-@Entity(tableName = "questions")
+/** Bank that owned all data before banks existed (database v4 and earlier). */
+const val LEGACY_BANK_ID = "us-nc"
+
+@Entity(tableName = "questions", indices = [Index("bankId")])
 data class QuestionEntity(
+  /** "<bankId>/<question id>", so progress from different banks never collides. */
   @PrimaryKey val id: String,
-  val category: HandbookCategory,
+  @ColumnInfo(defaultValue = LEGACY_BANK_ID) val bankId: String,
+  /** Category id within the bank. */
+  val category: String,
   val handbookSection: String,
   val flashcardPrompt: String,
   val flashcardAnswer: String,
@@ -52,16 +58,18 @@ data class CardProgressEntity(
   @ColumnInfo(defaultValue = "0") val difficulty: Double = 0.0,
 )
 
-@Entity(tableName = "exam_attempts")
+@Entity(tableName = "exam_attempts", indices = [Index("bankId")])
 data class ExamAttemptEntity(
   @PrimaryKey(autoGenerate = true) val id: Long = 0,
+  @ColumnInfo(defaultValue = LEGACY_BANK_ID) val bankId: String,
   val mode: ExamMode,
   val totalQuestions: Int,
   val correctCount: Int,
   val durationSeconds: Int,
   val timestamp: Long,
-  val weakestCategory: HandbookCategory? = null,
-  val categoryFilter: HandbookCategory? = null,
+  /** Category ids within the bank. */
+  val weakestCategory: String? = null,
+  val categoryFilter: String? = null,
   /** Questions actually answered; the rest counted as wrong. */
   @ColumnInfo(defaultValue = "0") val answeredCount: Int = totalQuestions,
 )

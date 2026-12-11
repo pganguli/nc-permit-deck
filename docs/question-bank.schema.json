@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "question-bank.schema.json",
+  "title": "Permit Deck question bank",
+  "description": "One jurisdiction's knowledge-test question bank. See docs/question-bank.md.",
+  "type": "object",
+  "required": ["formatVersion", "id", "name", "language", "version", "source", "exam", "categories", "questions"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "formatVersion": { "const": 1 },
+    "id": {
+      "description": "Stable bank id, also the file name. Prefixes every stored question id, so never change it.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "name": { "description": "Jurisdiction display name.", "type": "string", "minLength": 1 },
+    "language": { "description": "BCP 47 language tag.", "type": "string", "minLength": 2 },
+    "version": { "description": "Content version; bump whenever questions change.", "type": "string", "minLength": 1 },
+    "source": {
+      "type": "object",
+      "required": ["title", "publisher"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "publisher": { "type": "string", "minLength": 1 },
+        "edition": { "type": "string" },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "exam": {
+      "type": "object",
+      "required": ["questionCount", "passPercent", "timeLimitMinutes"],
+      "additionalProperties": false,
+      "properties": {
+        "questionCount": { "type": "integer", "minimum": 1 },
+        "passPercent": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "timeLimitMinutes": { "type": "integer", "minimum": 1 },
+        "signsTest": {
+          "description": "Present if the jurisdiction tests sign recognition.",
+          "type": "object",
+          "required": ["category", "source"],
+          "additionalProperties": false,
+          "properties": {
+            "category": { "description": "A category id.", "type": "string" },
+            "source": { "description": "Handbook citation for sign answers.", "type": "string" }
+          }
+        }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "shortTitle", "source", "summary"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "title": { "type": "string", "minLength": 1 },
+          "shortTitle": { "type": "string", "minLength": 1, "maxLength": 14 },
+          "source": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "keyFacts": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "signs": {
+      "description": "Meanings for signs the app can draw, keyed by sign type.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/signType" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["meaning", "shortMeaning"],
+        "additionalProperties": false,
+        "properties": {
+          "meaning": { "type": "string", "minLength": 1 },
+          "shortMeaning": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "source", "flashcard", "question", "options", "answer", "explanation"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Unique within the bank. Progress is keyed by it: never reuse or renumber.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "category": { "description": "A category id.", "type": "string" },
+          "source": { "description": "Handbook citation with page numbers, e.g. \"Ch. 1 — Title (p. 12)\".", "type": "string", "minLength": 1 },
+          "flashcard": {
+            "type": "object",
+            "required": ["front", "back"],
+            "additionalProperties": false,
+            "properties": {
+              "front": { "type": "string", "minLength": 1 },
+              "back": { "type": "string", "minLength": 1 }
+            }
+          },
+          "question": { "type": "string", "minLength": 1 },
+          "options": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "answer": { "description": "Zero-based index of the correct option.", "type": "integer", "minimum": 0, "maximum": 3 },
+          "explanation": { "type": "string", "minLength": 1 },
+          "sign": { "$ref": "#/$defs/signType" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "signType": {
+      "enum": [
+        "STOP_OCTAGON", "YIELD_TRIANGLE", "SCHOOL_PENTAGON", "NO_PASSING_PENNANT", "RAILROAD_CIRCLE",
+        "RAILROAD_CROSSBUCK", "WORK_ZONE_ORANGE", "WARNING_CURVE", "WARNING_MERGE", "WARNING_SLIPPERY",
+        "WARNING_TWO_WAY", "DO_NOT_ENTER", "REGULATORY_RECTANGLE", "GUIDE_GREEN"
+      ]
+    }
+  }
+}

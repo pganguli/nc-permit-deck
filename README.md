@@ -6,8 +6,9 @@ North Carolina Driver's Handbook. Jetpack Compose + Room, fully offline.
 ## Features
 
 - **Flashcards** scheduled with FSRS-4.5 (Anki's algorithm, default weights), a daily new-card
-  limit, mixed topics, and an optional test date that keeps reviews before test day.
-- **Practice knowledge test** (25 questions across all topics, shuffled options, test-style:
+  limit (with "study ahead" to unlock more), mixed topics, and an optional test date that keeps
+  reviews before test day.
+- **Practice knowledge test** (25 questions across all topics for NC, shuffled options, test-style:
   navigate, flag, change answers, feedback after submitting) and a separate **practice signs test**.
 - **Weak-topic drills** with instant explanations; readiness is the average of your last 3
   practice tests. Exam accuracy is tracked separately from flashcard self-ratings.
@@ -18,10 +19,13 @@ North Carolina Driver's Handbook. Jetpack Compose + Room, fully offline.
 
 ```
 app/src/main/java/com/example/
-  data/          Room entities/DAO + migrations, repository, settings, Anki export, question bank
+  data/          Room entities/DAO + migrations, repository, settings, Anki export
+  data/bank/     Question bank model, JSON loader, and validator
   domain/        Pure logic: FSRS scheduler, exam/signs-test generation, mastery/weak-topic rules
-  model/         Enums and value types (categories, signs, ratings)
+  model/         Value types (categories, drawable signs, ratings, exam modes)
   ui/            Compose theme, navigation shell, screens, ViewModels
+app/src/main/assets/banks/   Question banks, one JSON file per jurisdiction (us-nc.json)
+docs/                        Question bank format and JSON Schema
 ```
 
 ## Build & test
@@ -36,8 +40,10 @@ Requires JDK 21 and an Android SDK with platform `android-36.1`.
 Room schemas are exported to `app/schemas/` and checked in; `MigrationTest` verifies upgrades
 keep user progress. When changing an entity, bump the database version and add a `Migration`.
 
-Question content lives in `data/SeedChapters*.kt`. `PermitDomainTest` enforces the authoring
-rules (page citations, no answer-length cue, no sign descriptions in sign questions).
+Questions live in `app/src/main/assets/banks/us-nc.json`; the format, including how to add another
+state, is in [docs/question-bank.md](docs/question-bank.md). `QuestionBankTest` validates every
+bundled bank, and `PermitDomainTest` enforces the NC authoring rules (page citations, no
+answer-length cue, no sign descriptions in sign questions).
 
 ### Signing
 

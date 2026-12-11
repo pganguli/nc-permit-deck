@@ -9,7 +9,6 @@ import com.example.domain.ExamGenerator
 import com.example.domain.isPassingScore
 import com.example.domain.scorePercent
 import com.example.model.ExamMode
-import com.example.model.HandbookCategory
 import kotlin.random.Random
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -20,7 +19,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-private const val OFFICIAL_DURATION_SECONDS = 30 * 60
 private const val DRILL_DURATION_SECONDS = 10 * 60
 private const val TIMER_TICK_MS = 500L
 private const val NANOS_PER_SECOND = 1_000_000_000L
@@ -32,7 +30,8 @@ enum class ExamPhase {
 }
 
 data class ExamCategoryStat(
-  val category: HandbookCategory,
+  /** Category id within the bank. */
+  val category: String,
   val total: Int,
   val correct: Int,
 ) {
@@ -43,10 +42,13 @@ data class ExamCategoryStat(
 data class ExamUiState(
   val phase: ExamPhase = ExamPhase.LOBBY,
   val mode: ExamMode = ExamMode.OFFICIAL_25,
-  val categoryFilter: HandbookCategory? = null,
+  /** Category id a topic drill is limited to. */
+  val categoryFilter: String? = null,
   val timerEnabled: Boolean = true,
-  val totalDurationSeconds: Int = OFFICIAL_DURATION_SECONDS,
-  val remainingSeconds: Int = OFFICIAL_DURATION_SECONDS,
+  val totalDurationSeconds: Int = 0,
+  val remainingSeconds: Int = 0,
+  /** The bank's practice pass mark. */
+  val passPercent: Int = 80,
   val questions: List<QuestionEntity> = emptyList(),
   val currentIndex: Int = 0,
   /** Question id → chosen option index, in the shuffled order shown to the user. */
@@ -91,7 +93,7 @@ data class ExamUiState(
     get() = scorePercent(correctCount, questions.size)
 
   val passed: Boolean
-    get() = isPassingScore(correctCount, questions.size)
+    get() = isPassingScore(correctCount, questions.size, passPercent)
 
   /** Per-category results, weakest first. */
   val categoryBreakdown: List<ExamCategoryStat>
@@ -107,7 +109,7 @@ data class ExamUiState(
         }
         .sortedBy { it.pct }
 
-  val weakestCategory: HandbookCategory?
+  val weakestCategory: String?
     get() =
       if (mode == ExamMode.SIGNS_TEST) null
       else categoryBreakdown.firstOrNull { it.correct < it.total }?.category
@@ -123,7 +125,10 @@ class ExamViewModel(
   private val random: Random = Random.Default,
 ) : ViewModel() {
 
-  private val _uiState = MutableStateFlow(ExamUiState())
+  private val bank = repository.bank
+  private val lobbyState = ExamUiState(passPercent = bank.exam.passPercent)
+
+  private val _uiState = MutableStateFlow(lobbyState)
   val uiState: StateFlow<ExamUiState> = _uiState.asStateFlow()
 
   private var timerJob: Job? = null
@@ -142,12 +147,13 @@ class ExamViewModel(
     startExam(mode = ExamMode.SIGNS_TEST, category = null, timerEnabled = false)
   }
 
-  fun startWeakTopicDrill(category: HandbookCategory? = null, timerEnabled: Boolean = true) {
+  /** [category] is a category id; null drills the learner's weakest topics. */
+  fun startWeakTopicDrill(category: String? = null, timerEnabled: Boolean = true) {
     val mode = if (category == null) ExamMode.WEAK_TOPIC_DRILL else ExamMode.CATEGORY_DRILL
     startExam(mode = mode, category = category, timerEnabled = timerEnabled)
   }
 
-  private fun startExam(mode: ExamMode, category: HandbookCategory?, timerEnabled: Boolean) {
+  private fun startExam(mode: ExamMode, category: String?, timerEnabled: Boolean) {
     stopActiveJobs()
     startExamJob =
       viewModelScope.launch {
@@ -155,12 +161,12 @@ class ExamViewModel(
         persistQueue.awaitIdle()
         val questions =
           if (mode == ExamMode.SIGNS_TEST) {
-            ExamGenerator.generateSignsTest(random)
+            ExamGenerator.generateSignsTest(bank, random)
           } else {
             repository.ensureSeeded()
             val allItems = repository.questionsWithProgress.first()
             when (mode) {
-              ExamMode.OFFICIAL_25 -> ExamGenerator.generateOfficial25(allItems, random)
+              ExamMode.OFFICIAL_25 -> ExamGenerator.generateOfficial25(allItems, bank, random)
               else ->
                 ExamGenerator.generateWeakTopicDrill(
                   allItems,
@@ -172,15 +178,15 @@ class ExamViewModel(
           }
 
         if (questions.isEmpty()) {
-          _uiState.value = ExamUiState()
+          _uiState.value = lobbyState
           return@launch
         }
 
         val duration =
-          if (mode == ExamMode.OFFICIAL_25) OFFICIAL_DURATION_SECONDS else DRILL_DURATION_SECONDS
+          if (mode == ExamMode.OFFICIAL_25) bank.exam.timeLimitMinutes * 60 else DRILL_DURATION_SECONDS
         examStartNanos = nanoTimeProvider()
         _uiState.value =
-          ExamUiState(
+          lobbyState.copy(
             phase = ExamPhase.IN_PROGRESS,
             mode = mode,
             categoryFilter = category,
@@ -301,6 +307,7 @@ class ExamViewModel(
         .coerceAtLeast(1)
     val attempt =
       ExamAttemptEntity(
+        bankId = bank.id,
         mode = state.mode,
         totalQuestions = state.questions.size,
         correctCount = state.correctCount,
@@ -325,14 +332,14 @@ class ExamViewModel(
 
   fun returnToLobby() {
     stopActiveJobs()
-    _uiState.value = ExamUiState()
+    _uiState.value = lobbyState
   }
 
   /** Drops unsaved exam writes and resets to the lobby; used right before wiping all progress. */
   suspend fun cancelPendingPersistAndWait() {
     stopActiveJobs()
     persistQueue.cancelAndJoinAll()
-    _uiState.value = ExamUiState()
+    _uiState.value = lobbyState
   }
 
   private fun stopActiveJobs() {

@@ -1,5 +1,6 @@
 package com.example.data
 
+import com.example.data.bank.QuestionBank
 import com.example.data.local.CardProgressEntity
 import com.example.data.local.ExamAttemptEntity
 import com.example.data.local.PermitDao
@@ -10,26 +11,27 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-class PermitRepository(private val dao: PermitDao) {
+/** Data access for one question bank: its questions, the learner's progress, and exam history. */
+class PermitRepository(private val dao: PermitDao, val bank: QuestionBank) {
 
   private val seedMutex = Mutex()
   /** Serializes read-modify-write cycles on card progress so concurrent updates aren't lost. */
   private val progressMutex = Mutex()
   @Volatile private var hasSeeded = false
 
-  val questionsWithProgress: Flow<List<QuestionWithProgress>> = dao.getAllQuestionsWithProgress()
+  val questionsWithProgress: Flow<List<QuestionWithProgress>> = dao.getQuestionsWithProgress(bank.id)
 
-  val examAttempts: Flow<List<ExamAttemptEntity>> = dao.getAllExamAttempts()
+  val examAttempts: Flow<List<ExamAttemptEntity>> = dao.getExamAttempts(bank.id)
 
   /**
-   * Upserts the bundled question bank once per process. Using REPLACE means edits to the seed data
-   * ship with app updates without touching the separate card_progress table.
+   * Writes the bank's questions once per process, so edits to the bundled bank ship with app
+   * updates without touching the separate card_progress table.
    */
   suspend fun ensureSeeded() {
     if (hasSeeded) return
     seedMutex.withLock {
       if (!hasSeeded) {
-        dao.insertQuestions(NcHandbookSeedData.allQuestions)
+        dao.replaceQuestionsInBank(bank.id, bank.toEntities())
         hasSeeded = true
       }
     }
@@ -83,10 +85,12 @@ class PermitRepository(private val dao: PermitDao) {
   }
 
   suspend fun saveExamAttempt(attempt: ExamAttemptEntity) {
+    require(attempt.bankId == bank.id) { "Attempt belongs to bank ${attempt.bankId}" }
     progressMutex.withLock { dao.insertExamAttempt(attempt) }
   }
 
+  /** Wipes progress and exam history for this bank only. */
   suspend fun resetAllProgress() {
-    progressMutex.withLock { dao.clearAllProgressAndAttempts() }
+    progressMutex.withLock { dao.clearProgressAndAttempts(bank.id, bank.storedId("")) }
   }
 }

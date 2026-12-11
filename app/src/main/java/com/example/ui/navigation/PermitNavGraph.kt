@@ -52,6 +52,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.R
+import com.example.data.bank.QuestionBank
 import com.example.model.HandbookCategory
 import com.example.ui.screens.ExamActions
 import com.example.ui.screens.HomeScreen
@@ -97,6 +98,7 @@ private val TopLevelTabs =
 
 @Composable
 fun PermitAppShell(
+  bank: QuestionBank,
   homeViewModel: HomeViewModel,
   studyViewModel: StudyViewModel,
   examViewModel: ExamViewModel,
@@ -132,7 +134,7 @@ fun PermitAppShell(
 
   val openWeakDrill: (HandbookCategory?) -> Unit = { category ->
     if (!examViewModel.isInProgress) {
-      examViewModel.startWeakTopicDrill(category = category, timerEnabled = true)
+      examViewModel.startWeakTopicDrill(category = category?.id, timerEnabled = true)
     }
     navigateToTab(MockExamRoute)
   }
@@ -140,6 +142,7 @@ fun PermitAppShell(
   val navHost: @Composable (Modifier) -> Unit = { modifier ->
     PermitNavHost(
       navController = navController,
+      bank = bank,
       homeViewModel = homeViewModel,
       studyViewModel = studyViewModel,
       examViewModel = examViewModel,
@@ -238,6 +241,7 @@ private fun TabIcon(tab: TopLevelTab, selected: Boolean) {
 @Composable
 private fun PermitNavHost(
   navController: NavHostController,
+  bank: QuestionBank,
   homeViewModel: HomeViewModel,
   studyViewModel: StudyViewModel,
   examViewModel: ExamViewModel,
@@ -297,7 +301,7 @@ private fun PermitNavHost(
           onReturnToLobby = examViewModel::returnToLobby,
         )
       }
-      MockExamScreen(uiState = state, actions = actions)
+      MockExamScreen(uiState = state, actions = actions, bank = bank)
     }
 
     composable<ProgressRoute> {
@@ -335,7 +339,11 @@ private fun PermitNavHost(
     }
 
     composable<SignsGuideRoute> {
-      SignsGuideScreen(onBack = { navController.popBackStack() })
+      SignsGuideScreen(
+        signs = bank.signTexts,
+        keyFacts = bank.keyFacts,
+        onBack = { navController.popBackStack() },
+      )
     }
   }
 }

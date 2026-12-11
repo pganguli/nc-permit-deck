@@ -42,6 +42,8 @@ data class HomeUiState(
   val categoryMasteries: List<CategoryMastery> = emptyList(),
   /** The single weakest topic flagged as needing attention, if any. */
   val topWeakCategory: CategoryMastery? = null,
+  /** The bank's practice pass mark. */
+  val passPercent: Int = 80,
   val testDateMillis: Long? = null,
   /** Whole days until the test date (0 = today), or null if no date or it has passed. */
   val daysUntilTest: Int? = null,
@@ -52,6 +54,8 @@ class HomeViewModel(
   private val settings: SettingsStore = InMemorySettingsStore(),
   private val nowMillisProvider: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
+
+  private val bank = repository.bank
 
   init {
     viewModelScope.launch { repository.ensureSeeded() }
@@ -64,7 +68,8 @@ class HomeViewModel(
         testDate ->
         if (questions.isEmpty()) return@combine HomeUiState(isLoading = true)
         val now = nowMillisProvider()
-        val masteries = MasteryCalculator.compute(questions, now)
+        val masteries =
+          MasteryCalculator.compute(questions, bank.categories, bank.exam.passPercent, now)
         val newTotal = masteries.sumOf { it.newCards }
         val recentTests = recentKnowledgeTests(attempts)
         HomeUiState(
@@ -79,6 +84,7 @@ class HomeViewModel(
           categoryMasteries = masteries,
           topWeakCategory =
             masteries.filter { it.needsAttention }.minByOrNull { it.accuracyPct ?: it.masteryPct },
+          passPercent = bank.exam.passPercent,
           testDateMillis = testDate,
           daysUntilTest = testDate?.let { daysUntil(it, now) },
         )

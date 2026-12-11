@@ -28,10 +28,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.bank.SignText
 import com.example.model.TrafficSignType
 import com.example.ui.components.RoadSignGraphic
 import com.example.ui.theme.BrandAccent
@@ -41,6 +41,9 @@ import com.example.ui.theme.TarHeelNavy
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignsGuideScreen(
+  /** Signs with this bank's meanings, in display order. */
+  signs: List<Pair<TrafficSignType, SignText>>,
+  keyFacts: List<String>,
   onBack: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -72,7 +75,7 @@ fun SignsGuideScreen(
       contentPadding = PaddingValues(16.dp),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-      item {
+      if (keyFacts.isNotEmpty()) item {
         Card(
           shape = MaterialTheme.shapes.large,
           colors = CardDefaults.cardColors(containerColor = TarHeelNavy),
@@ -87,8 +90,7 @@ fun SignsGuideScreen(
               style = MaterialTheme.typography.titleLarge,
               color = OnNavy,
             )
-            val facts = stringArrayResource(R.array.signs_key_numbers)
-            facts.forEach { fact ->
+            keyFacts.forEach { fact ->
               Text(
                 text = "• $fact",
                 style = MaterialTheme.typography.bodySmall,
@@ -108,7 +110,7 @@ fun SignsGuideScreen(
         )
       }
 
-      items(TrafficSignType.entries) { sign ->
+      items(signs) { (sign, text) ->
         OutlinedCard(
           shape = MaterialTheme.shapes.medium,
           border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
@@ -140,7 +142,7 @@ fun SignsGuideScreen(
                 color = BrandAccent,
               )
               Text(
-                text = sign.meaning,
+                text = text.meaning,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )

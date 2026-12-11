@@ -71,7 +71,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.QuestionEntity
 import com.example.model.ExamMode
-import com.example.model.HandbookCategory
+import com.example.data.bank.QuestionBank
 import com.example.ui.components.RoadSignGraphic
 import com.example.ui.theme.AgainRed
 import com.example.ui.theme.AgainRedBg
@@ -91,7 +91,8 @@ import java.util.Locale
 data class ExamActions(
   val onStartOfficialExam: () -> Unit,
   val onStartSignsTest: () -> Unit,
-  val onStartWeakDrill: (HandbookCategory?, Boolean) -> Unit,
+  /** Category id (null = weakest topics) and whether the timer runs. */
+  val onStartWeakDrill: (String?, Boolean) -> Unit,
   val onSelectAnswer: (Int) -> Unit,
   val onNextQuestion: () -> Unit,
   val onPreviousQuestion: () -> Unit,
@@ -107,14 +108,16 @@ data class ExamActions(
 fun MockExamScreen(
   uiState: ExamUiState,
   actions: ExamActions,
+  bank: QuestionBank,
   modifier: Modifier = Modifier,
 ) {
   when (uiState.phase) {
-    ExamPhase.LOBBY -> ExamLobbyView(actions = actions, modifier = modifier)
+    ExamPhase.LOBBY -> ExamLobbyView(actions = actions, bank = bank, modifier = modifier)
     ExamPhase.IN_PROGRESS -> ActiveExamView(uiState = uiState, actions = actions, modifier = modifier)
     ExamPhase.COMPLETED ->
       ExamSummaryView(
         uiState = uiState,
+        bank = bank,
         onToggleMissedFilter = actions.onToggleMissedFilter,
         onDrillWeakest = { cat -> actions.onStartWeakDrill(cat, uiState.timerEnabled) },
         onRetakeSameMode = {
@@ -133,7 +136,7 @@ fun MockExamScreen(
 }
 
 @Composable
-private fun ExamLobbyView(actions: ExamActions, modifier: Modifier = Modifier) {
+private fun ExamLobbyView(actions: ExamActions, bank: QuestionBank, modifier: Modifier = Modifier) {
   var drillTimerEnabled by rememberSaveable { mutableStateOf(true) }
   var showTopicPicker by rememberSaveable { mutableStateOf(false) }
 
@@ -173,7 +176,15 @@ private fun ExamLobbyView(actions: ExamActions, modifier: Modifier = Modifier) {
             color = OnNavy,
           )
           Text(
-            text = stringResource(R.string.exam_knowledge_details),
+            text =
+              pluralStringResource(
+                R.plurals.exam_knowledge_details,
+                bank.exam.questionCount,
+                bank.exam.questionCount,
+                bank.categories.size,
+                bank.exam.timeLimitMinutes,
+                bank.exam.passPercent,
+              ),
             style = MaterialTheme.typography.bodySmall,
             color = OnNavy,
           )
@@ -190,7 +201,7 @@ private fun ExamLobbyView(actions: ExamActions, modifier: Modifier = Modifier) {
       }
     }
 
-    item {
+    if (bank.exam.signsTest != null) item {
       LobbyCard(
         title = stringResource(R.string.exam_signs_title),
         details = stringResource(R.string.exam_signs_details),
@@ -273,15 +284,15 @@ private fun ExamLobbyView(actions: ExamActions, modifier: Modifier = Modifier) {
 
           AnimatedVisibility(visible = showTopicPicker) {
             Column {
-              HandbookCategory.entries.forEach { category ->
+              bank.categories.forEach { category ->
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Row(
                   modifier =
                     Modifier.fillMaxWidth()
                       .heightIn(min = 48.dp)
-                      .clickable { actions.onStartWeakDrill(category, drillTimerEnabled) }
+                      .clickable { actions.onStartWeakDrill(category.id, drillTimerEnabled) }
                       .padding(horizontal = 18.dp, vertical = 14.dp)
-                      .testTag("lobby_chapter_${category.name}"),
+                      .testTag("lobby_chapter_${category.id}"),
                   horizontalArrangement = Arrangement.SpaceBetween,
                   verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -753,14 +764,16 @@ private fun AnswerOption(
 @Composable
 private fun ExamSummaryView(
   uiState: ExamUiState,
+  bank: QuestionBank,
   onToggleMissedFilter: () -> Unit,
-  onDrillWeakest: (HandbookCategory) -> Unit,
+  /** Category id. */
+  onDrillWeakest: (String) -> Unit,
   onRetakeSameMode: () -> Unit,
   onReturnToLobby: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   BackHandler { onReturnToLobby() }
-  val weakestCategory = uiState.weakestCategory
+  val weakestCategory = bank.category(uiState.weakestCategory)
   val reviewList: List<QuestionEntity> =
     if (uiState.showMissedOnlyInReview) uiState.missedQuestions else uiState.questions
   val (resultBg, resultFg) = if (uiState.passed) GoodGreenBg to GoodGreen else AgainRedBg to AgainRed
@@ -787,7 +800,8 @@ private fun ExamSummaryView(
           ) {
             Text(
               text =
-                stringResource(if (uiState.passed) R.string.exam_result_passed else R.string.exam_result_not_passed),
+                if (uiState.passed) stringResource(R.string.exam_result_passed)
+                else stringResource(R.string.exam_result_not_passed, uiState.passPercent),
               style = MaterialTheme.typography.titleMedium,
               color = resultFg,
               modifier = Modifier.testTag("summary_result_heading"),
@@ -821,7 +835,7 @@ private fun ExamSummaryView(
           ) {
             if (weakestCategory != null) {
               Button(
-                onClick = { onDrillWeakest(weakestCategory) },
+                onClick = { onDrillWeakest(weakestCategory.id) },
                 modifier =
                   Modifier.weight(1f).heightIn(min = 48.dp).testTag("summary_drill_weakest_button"),
                 colors = ButtonDefaults.buttonColors(containerColor = TarHeelNavy),

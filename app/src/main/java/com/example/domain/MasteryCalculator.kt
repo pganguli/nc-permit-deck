@@ -7,18 +7,24 @@ import com.example.model.HandbookCategory
 import kotlin.math.roundToInt
 
 object MasteryCalculator {
-  /** Exam accuracy below the practice pass mark flags a topic. */
-  private const val WEAK_ACCURACY_PCT = PASSING_SCORE_PERCENT
   private const val WEAK_MASTERY_PCT = 50
   private const val WEAK_UNREMEDIATED_LAPSES = 2
   /** Don't judge a topic on one or two data points, in either direction. */
   private const val MIN_EVIDENCE = 3
 
-  /** Returns one [CategoryMastery] per [HandbookCategory], in enum order. */
-  fun compute(items: List<QuestionWithProgress>, nowMillis: Long): List<CategoryMastery> {
+  /**
+   * Returns one [CategoryMastery] per category, in the given order. Exam accuracy below
+   * [passPercent] (the bank's practice pass mark) flags a topic.
+   */
+  fun compute(
+    items: List<QuestionWithProgress>,
+    categories: List<HandbookCategory>,
+    passPercent: Int,
+    nowMillis: Long,
+  ): List<CategoryMastery> {
     val grouped = items.groupBy { it.question.category }
-    return HandbookCategory.entries.map { category ->
-      val progress = grouped[category].orEmpty().map { it.progress }
+    return categories.map { category ->
+      val progress = grouped[category.id].orEmpty().map { it.progress }
       val total = progress.size
       val reviewed = progress.count { it.isReviewed }
       // Accuracy is objective: exam/drill answers only, never flashcard self-ratings.
@@ -46,7 +52,7 @@ object MasteryCalculator {
         masteryPct = masteryPct,
         accuracyPct = accuracyPct,
         needsAttention =
-          (attempts >= MIN_EVIDENCE && accuracyPct != null && accuracyPct < WEAK_ACCURACY_PCT) ||
+          (attempts >= MIN_EVIDENCE && accuracyPct != null && accuracyPct < passPercent) ||
             (reviewed >= MIN_EVIDENCE && reviewedMasteryPct < WEAK_MASTERY_PCT) ||
             unremediatedLapses >= WEAK_UNREMEDIATED_LAPSES,
       )

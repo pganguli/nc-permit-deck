@@ -93,7 +93,11 @@
     <string name="exam_lobby_title">Practice tests</string>
     <string name="exam_lobby_subtitle">Rehearse the DMV knowledge and signs tests, or drill weak topics.</string>
     <string name="exam_knowledge_title">Practice knowledge test</string>
-    <string name="exam_knowledge_details">25 questions across all 8 topics · 30:00 timer · no feedback until you submit. The app\'s practice target is 80%; the handbook doesn\'t publish a pass mark.</string>
+    <!-- Quantity is the question count; topics are always several. -->
+    <plurals name="exam_knowledge_details">
+        <item quantity="one">%1$d question across all %2$d topics · %3$d:00 timer · no feedback until you submit. The app\'s practice target is %4$d%%; the handbook doesn\'t publish a pass mark.</item>
+        <item quantity="other">%1$d questions across all %2$d topics · %3$d:00 timer · no feedback until you submit. The app\'s practice target is %4$d%%; the handbook doesn\'t publish a pass mark.</item>
+    </plurals>
     <string name="exam_start_test">Start test</string>
     <string name="exam_signs_title">Practice signs test</string>
     <string name="exam_signs_details">The DMV signs test is separate: identify each sign by its shape and color alone.</string>
@@ -145,7 +149,7 @@
 
     <!-- Tests: results -->
     <string name="exam_result_passed">Passed practice target</string>
-    <string name="exam_result_not_passed">Below practice target (80%)</string>
+    <string name="exam_result_not_passed">Below practice target (%d%%)</string>
     <string name="exam_time_expired">Time expired</string>
     <string name="exam_score">%1$d / %2$d (%3$d%%)</string>
     <string name="exam_target_note">Saved to your history. Unanswered questions count as wrong.</string>
@@ -195,14 +199,7 @@
     <string name="progress_take_drill">Take a 10-question drill</string>
 
     <!-- Signs guide -->
-    <string name="signs_title">NC signs &amp; key numbers</string>
+    <string name="signs_title">Signs &amp; key numbers</string>
     <string name="signs_key_numbers_title">Key handbook numbers</string>
-    <string name="signs_list_title">Handbook traffic signs (Ch. 5, pp. 83–87)</string>
-    <string-array name="signs_key_numbers">
-        <item>BAC (Ch. 2, pp. 31–33): 0.08 adults · 0.04 commercial vehicles · any alcohol or drugs under 21</item>
-        <item>Speed limits (Ch. 4, pp. 47, 53, 63): 25 unpaved · 35 city · 45 school bus · 55 rural · up to 70 interstate</item>
-        <item>DMV points (Ch. 3, p. 34): 12 points in 3 years can suspend · 5 points for passing a stopped school bus</item>
-        <item>Headlights (Ch. 4, pp. 65, 71, 73): high 200 ft / low 75 ft · sunset to sunrise, visibility 400 ft or less, and with wipers</item>
-        <item>Passing &amp; spacing (Ch. 4, pp. 53–55): 2-second rule · 500 ft clear view on curves/hills · pass at least 2 ft to the left</item>
-    </string-array>
+    <string name="signs_list_title">Handbook traffic signs</string>
 </resources>

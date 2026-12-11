@@ -1,6 +1,5 @@
 package com.example
 
-import com.example.data.NcHandbookSeedData
 import com.example.data.local.CardProgressEntity
 import com.example.data.local.Converters
 import com.example.data.local.QuestionWithProgress
@@ -15,7 +14,6 @@ import com.example.domain.FsrsScheduler
 import com.example.domain.withShuffledOptions
 import kotlin.random.Random
 import com.example.model.AnkiRating
-import com.example.model.HandbookCategory
 import com.example.model.TrafficSignType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -27,14 +25,14 @@ class PermitDomainTest {
 
   @Test
   fun seedBank_coversAllCategoriesWithPageCitationsAndWellFormedQuestions() {
-    val all = NcHandbookSeedData.allQuestions
+    val all = NC_QUESTIONS
     assertEquals(all.size, all.map { it.id }.toSet().size)
     assertTrue("Question bank should have at least 80 questions", all.size >= 80)
 
     val byCat = all.groupBy { it.category }
     val pageRegex = Regex("""\(pp?\.\s*\d+(?:[–-]\d+)?(?:,\s*\d+(?:[–-]\d+)?)*\)""")
-    HandbookCategory.entries.forEach { cat ->
-      assertTrue("Category $cat needs at least 10 questions", byCat[cat].orEmpty().size >= 10)
+    NC.categories.forEach { cat ->
+      assertTrue("Category ${cat.id} needs at least 10 questions", byCat[cat.id].orEmpty().size >= 10)
     }
     all.forEach { q ->
       assertTrue("Invalid correctIndex on ${q.id}", q.correctIndex in 0..3)
@@ -52,17 +50,18 @@ class PermitDomainTest {
       )
     }
 
-    TrafficSignType.entries.forEach { sign ->
+    assertEquals("Every drawable sign has an NC meaning", TrafficSignType.entries.size, NC.signTexts.size)
+    NC.signTexts.forEach { (sign, text) ->
       assertTrue(
         "Sign $sign meaning must cite handbook chapter & page",
-        sign.meaning.contains("Ch.") && sign.meaning.contains("p"),
+        text.meaning.contains("Ch.") && text.meaning.contains("p"),
       )
     }
   }
 
   @Test
   fun seedBank_answerLengthIsNotACue() {
-    val all = NcHandbookSeedData.allQuestions
+    val all = NC_QUESTIONS
     val correctIsStrictlyLongest =
       all.count { q ->
         val correct = q.options()[q.correctIndex].length
@@ -78,7 +77,7 @@ class PermitDomainTest {
   @Test
   fun signQuestions_doNotDescribeTheSignInTheQuestionText() {
     val giveaways = listOf("octagon", "triangle", "pentagon", "pennant", "8-sided", "five-sided", "red circle")
-    NcHandbookSeedData.allQuestions
+    NC_QUESTIONS
       .filter { it.signType != null }
       .forEach { q ->
         giveaways.forEach { word ->
@@ -92,150 +91,150 @@ class PermitDomainTest {
 
   @Test
   fun seedBank_verifiesDec2026HandbookFactsAndRemovesUnprintedClaims() {
-    val byId = NcHandbookSeedData.allQuestions.associateBy { it.id }
+    val byId = NC_QUESTIONS.associateBy { it.id }
 
     // Ch. 1, pp. 12–13: Level 1 hold period 9 months, 60 hrs (10 night)
-    val gdlQ = byId.getValue("lic_04")
+    val gdlQ = byId.getValue("us-nc/lic_04")
     assertTrue(gdlQ.flashcardAnswer.contains("9 months"))
     assertTrue(gdlQ.flashcardAnswer.contains("60 hours"))
 
     // Ch. 1, p. 15: Lose Control, Lose Your License (>10 consecutive days suspension; no unprinted dropout claim)
-    val schoolQ = byId.getValue("lic_08")
+    val schoolQ = byId.getValue("us-nc/lic_08")
     assertTrue(schoolQ.handbookSection.contains("15"))
     assertTrue(schoolQ.options()[schoolQ.correctIndex].contains("10 consecutive days"))
     assertFalse(schoolQ.explanation.contains("drops out"))
 
     // Ch. 2, p. 31: Adult BAC 0.08 or more; CMV 0.04 or more
-    val bacQ = byId.getValue("dwi_01")
+    val bacQ = byId.getValue("us-nc/dwi_01")
     assertTrue(bacQ.options()[bacQ.correctIndex].contains("0.08"))
-    val cmvQ = byId.getValue("dwi_03")
+    val cmvQ = byId.getValue("us-nc/dwi_03")
     assertTrue(cmvQ.options()[cmvQ.correctIndex].contains("0.04"))
 
     // Ch. 4, p. 42: Only time sobers up a drinker (no unprinted 1 drink/hr claim)
-    val soberQ = byId.getValue("dwi_07")
+    val soberQ = byId.getValue("us-nc/dwi_07")
     assertTrue(soberQ.options()[soberQ.correctIndex].contains("Time"))
     assertFalse(soberQ.explanation.contains("one standard drink per hour"))
 
     // Ch. 3, p. 34: Passing stopped school bus = 5 DMV points; 12 points suspends; Driver Improvement Clinic
-    val busPtsQ = byId.getValue("pts_02")
+    val busPtsQ = byId.getValue("us-nc/pts_02")
     assertTrue(busPtsQ.options()[busPtsQ.correctIndex].contains("school bus", ignoreCase = true))
-    val clinicQ = byId.getValue("pts_05")
+    val clinicQ = byId.getValue("us-nc/pts_05")
     assertFalse(clinicQ.explanation.contains("schedule a conference"))
     assertTrue(clinicQ.explanation.contains("assigned to a driver improvement clinic"))
     assertTrue(clinicQ.flashcardAnswer.contains("$83.50"))
 
     // Ch. 3, p. 36: >15 mph over at >55 mph (no unprinted 80 mph claim)
-    val speedRevQ = byId.getValue("pts_07")
+    val speedRevQ = byId.getValue("us-nc/pts_07")
     assertFalse(speedRevQ.explanation.contains("80 mph"))
 
     // Ch. 4, pp. 47, 53, 63: Speed limits + p. 63 unpaved citation in explanation
-    val speedLimitQ = byId.getValue("rul_01")
+    val speedLimitQ = byId.getValue("us-nc/rul_01")
     assertTrue(speedLimitQ.handbookSection.contains("63"))
     assertTrue(speedLimitQ.explanation.contains("63"))
 
     // Ch. 4, p. 57: Uncontrolled intersections (not 4-way stop sign); straight-ahead over left turn
-    val rightWayQ = byId.getValue("rul_04")
+    val rightWayQ = byId.getValue("us-nc/rul_04")
     assertFalse(rightWayQ.questionText.contains("4-way stop"))
     assertTrue(rightWayQ.options()[rightWayQ.correctIndex].contains("right", ignoreCase = true))
 
     // Ch. 4, p. 56: No parking within 15 ft of hydrant / 25 ft curb line
-    val parkQ = byId.getValue("rul_07")
+    val parkQ = byId.getValue("us-nc/rul_07")
     assertTrue(parkQ.handbookSection.contains("p. 56"))
     assertTrue(parkQ.options()[parkQ.correctIndex].contains("15 feet"))
 
     // Ch. 4, p. 55: Passing on curve/hill requires 500 ft clear view ahead
-    val passQ = byId.getValue("rul_09")
+    val passQ = byId.getValue("us-nc/rul_09")
     assertTrue(passQ.options()[passQ.correctIndex].contains("500 feet"))
 
     // Ch. 5, pp. 85 & 87: Yellow school pentagon (not fluorescent yellow-green)
-    val schoolSignQ = byId.getValue("sgn_03")
+    val schoolSignQ = byId.getValue("us-nc/sgn_03")
     assertFalse(schoolSignQ.questionText.contains("fluorescent yellow-green"))
     assertTrue(schoolSignQ.signType == TrafficSignType.SCHOOL_PENTAGON)
 
     // Ch. 4 & 5, pp. 61, 84, 86: Crossbuck sign replaces unprinted Slow-Moving Vehicle emblem; Do Not Enter omits p. 88
-    val doNotEnterQ = byId.getValue("sgn_08")
+    val doNotEnterQ = byId.getValue("us-nc/sgn_08")
     assertFalse(doNotEnterQ.handbookSection.contains("88"))
     assertFalse(doNotEnterQ.explanation.contains("88"))
-    val crossbuckQ = byId.getValue("sgn_09")
+    val crossbuckQ = byId.getValue("us-nc/sgn_09")
     assertTrue(crossbuckQ.signType == TrafficSignType.RAILROAD_CROSSBUCK)
 
     // Ch. 4, pp. 47–48: School bus stop law (4+ lanes w/ center turn lane -> only following stops)
-    val busUndividedQ = byId.getValue("shr_01")
+    val busUndividedQ = byId.getValue("us-nc/shr_01")
     assertTrue(busUndividedQ.explanation.contains("2-lane") || busUndividedQ.explanation.contains("two-lane"))
-    val busDividedQ = byId.getValue("shr_02")
+    val busDividedQ = byId.getValue("us-nc/shr_02")
     assertTrue(busDividedQ.options()[busDividedQ.correctIndex].contains("Only traffic following"))
 
     // Ch. 6, pp. 89–90: Safest way to pass bicyclist is to change lanes (no unprinted 4-ft no-passing claim)
-    val bikeQ = byId.getValue("shr_05")
+    val bikeQ = byId.getValue("us-nc/shr_05")
     assertTrue(bikeQ.options()[bikeQ.correctIndex].contains("Change lanes"))
     assertFalse(bikeQ.explanation.contains("4 feet"))
 
     // Ch. 4, p. 72: Hydroplaning 30 mph in 1/8 inch of water
-    val hydroQ = byId.getValue("emg_02")
+    val hydroQ = byId.getValue("us-nc/emg_02")
     assertTrue(hydroQ.flashcardAnswer.contains("30 mph"))
     assertTrue(hydroQ.flashcardAnswer.contains("1/8 inch"))
 
     // Ch. 4, p. 75: Brake failure (automatic -> emergency brake + low-range; manual -> lower gear + clutch + emergency brake)
-    val brakeQ = byId.getValue("emg_05")
+    val brakeQ = byId.getValue("us-nc/emg_05")
     assertTrue(brakeQ.options()[brakeQ.correctIndex].contains("low gear"))
     assertTrue(brakeQ.explanation.contains("low-range"))
     assertFalse(brakeQ.explanation.contains("pump", ignoreCase = true))
 
     // Ch. 4, p. 77: Running off pavement (strict handbook steps, no unprinted ditches/trees)
-    val offPaveQ = byId.getValue("emg_04")
+    val offPaveQ = byId.getValue("us-nc/emg_04")
     assertFalse(offPaveQ.flashcardAnswer.contains("ditches/trees"))
 
     // Ch. 4, p. 62 & Ch. 5, p. 85: Railroad crossing stall -> evacuate and Blue ENS sign
-    val rrStallQ = byId.getValue("emg_06")
+    val rrStallQ = byId.getValue("us-nc/emg_06")
     assertTrue(rrStallQ.options()[rrStallQ.correctIndex].contains("away from the tracks"))
     assertTrue(rrStallQ.flashcardAnswer.contains("ENS"))
     assertFalse(rrStallQ.flashcardAnswer.contains("(if a train approaches"))
 
     // Ch. 5, pp. 85 & 87: Guide sign cites p. 85 (not p. 84) & Curve sign matches Curve Right
-    assertTrue(TrafficSignType.GUIDE_GREEN.meaning.contains("p. 85"))
-    assertFalse(TrafficSignType.GUIDE_GREEN.meaning.contains("84"))
+    assertTrue(NC.signs.getValue("GUIDE_GREEN").meaning.contains("p. 85"))
+    assertFalse(NC.signs.getValue("GUIDE_GREEN").meaning.contains("84"))
     assertTrue(TrafficSignType.WARNING_CURVE.label.contains("Curve Right"))
 
     // Ch. 4, pp. 65 & 71: High beams 200 ft / low beams 75 ft (no unprinted 500/200 dimming claim)
-    val headlightQ = byId.getValue("emg_07")
+    val headlightQ = byId.getValue("us-nc/emg_07")
     assertTrue(headlightQ.options()[headlightQ.correctIndex].contains("200 feet"))
     assertFalse(headlightQ.explanation.contains("20-181"))
 
     // Ch. 4, p. 66: Minimum tire tread depth < 1/16 inch (no unprinted penny claim)
-    val treadQ = byId.getValue("veh_01")
+    val treadQ = byId.getValue("us-nc/veh_01")
     assertTrue(treadQ.options()[treadQ.correctIndex].contains("1/16"))
     assertFalse(treadQ.explanation.contains("Lincoln"))
 
     // Ch. 4, pp. 44–45: Child passenger restraint (<8 yrs and <80 lbs)
-    val childQ = byId.getValue("veh_03")
+    val childQ = byId.getValue("us-nc/veh_03")
     assertTrue(childQ.options()[childQ.correctIndex].contains("Under age 8 and under 80 pounds"))
 
     // Ch. 7, p. 99: Minimum liability limits 30k/60k/25k
-    val insQ = byId.getValue("veh_10")
+    val insQ = byId.getValue("us-nc/veh_10")
     assertTrue(insQ.handbookSection.contains("p. 99"))
     assertTrue(insQ.options()[insQ.correctIndex].contains("$30,000"))
 
     // Ch. 1, pp. 12–13: Under-18 phone exception only regarding an emergency situation
-    val phoneQ = byId.getValue("lic_10")
+    val phoneQ = byId.getValue("us-nc/lic_10")
     assertTrue(phoneQ.flashcardAnswer.contains("emergency"))
     assertTrue(phoneQ.options()[phoneQ.correctIndex].contains("emergency"))
 
     // Ch. 2, pp. 31–33: Under-21 rule states any alcohol/drugs, not 'zero tolerance'
-    assertFalse(HandbookCategory.ALCOHOL_DWI.summary.contains("zero tolerance", ignoreCase = true))
+    assertFalse(NC.category("alcohol_dwi")!!.summary.contains("zero tolerance", ignoreCase = true))
 
     // Ch. 5, p. 83: YIELD triangle yields to traffic on the intersecting street
-    val yieldQ = byId.getValue("sgn_02")
+    val yieldQ = byId.getValue("us-nc/sgn_02")
     assertTrue(yieldQ.flashcardAnswer.contains("traffic on the intersecting street"))
-    assertTrue(TrafficSignType.YIELD_TRIANGLE.meaning.contains("traffic on the intersecting street"))
+    assertTrue(NC.signs.getValue("YIELD_TRIANGLE").meaning.contains("traffic on the intersecting street"))
 
     // Ch. 4, pp. 46–49, 52, 65: Strict sharing-the-road and headlight wording
-    val bus4LaneQ = byId.getValue("shr_02")
+    val bus4LaneQ = byId.getValue("us-nc/shr_02")
     assertFalse(bus4LaneQ.options()[bus4LaneQ.correctIndex].contains("proceed with caution"))
-    val moveOverQ = byId.getValue("shr_03")
+    val moveOverQ = byId.getValue("us-nc/shr_03")
     assertFalse(moveOverQ.explanation.contains("unable to move over", ignoreCase = true))
-    val whiteCaneQ = byId.getValue("shr_04")
+    val whiteCaneQ = byId.getValue("us-nc/shr_04")
     assertTrue(whiteCaneQ.explanation.contains("special consideration"))
-    val funeralQ = byId.getValue("shr_10")
+    val funeralQ = byId.getValue("us-nc/shr_10")
     assertFalse(funeralQ.explanation.contains("on the left", ignoreCase = true))
     assertTrue(headlightQ.questionText.contains("see a person"))
   }
@@ -246,35 +245,33 @@ class PermitDomainTest {
     assertEquals(TrafficSignType.STOP_OCTAGON, converters.toSignType("STOP_OCTAGON"))
     assertEquals(null, converters.toSignType("SLOW_MOVING_VEHICLE"))
     assertEquals(null, converters.toSignType(null))
-    assertEquals(HandbookCategory.RULES_SPEED, converters.toNullableCategory("RULES_SPEED"))
-    assertEquals(null, converters.toNullableCategory("REMOVED_CATEGORY"))
   }
 
   @Test
   fun official25Exam_includesEveryHandbookCategoryAndFills25EvenWhenOneCategorySmall() {
     val items =
-      NcHandbookSeedData.allQuestions.map { QuestionWithProgress(question = it, progress = null) }
-    val exam = ExamGenerator.generateOfficial25(items)
+      NC_QUESTIONS.map { QuestionWithProgress(question = it, progress = null) }
+    val exam = ExamGenerator.generateOfficial25(items, NC)
     assertEquals(25, exam.size)
     assertEquals(25, exam.map { it.id }.toSet().size)
     val coveredCategories = exam.map { it.category }.toSet()
-    assertEquals(HandbookCategory.entries.toSet(), coveredCategories)
+    assertEquals(NC.categories.map { it.id }.toSet(), coveredCategories)
 
     // Partial pool where LICENSING_GDL only has 1 question should still fill 25 total
     val partialPool =
-      items.filter { it.question.category != HandbookCategory.LICENSING_GDL || it.question.id == "lic_01" }
-    val partialExam = ExamGenerator.generateOfficial25(partialPool)
+      items.filter { it.question.category != "licensing_gdl" || it.question.id == "us-nc/lic_01" }
+    val partialExam = ExamGenerator.generateOfficial25(partialPool, NC)
     assertEquals(25, partialExam.size)
     assertEquals(25, partialExam.map { it.id }.toSet().size)
-    assertTrue(partialExam.any { it.category == HandbookCategory.LICENSING_GDL })
+    assertTrue(partialExam.any { it.category == "licensing_gdl" })
   }
 
   @Test
   fun weakTopicDrill_targetsHighestErrorCategoryAndHandlesZeroCount() {
     val items =
-      NcHandbookSeedData.allQuestions.map { q ->
+      NC_QUESTIONS.map { q ->
         val p =
-          if (q.category == HandbookCategory.ALCOHOL_DWI) {
+          if (q.category == "alcohol_dwi") {
             CardProgressEntity(questionId = q.id, totalIncorrect = 4, lapses = 2)
           } else {
             CardProgressEntity(questionId = q.id, totalCorrect = 5, repetitions = 3)
@@ -286,27 +283,27 @@ class PermitDomainTest {
     assertEquals(10, drill.map { it.id }.toSet().size)
     // Weakest topic dominates, but untargeted drills mix topics (at most 60% from one).
     val byCat = drill.groupingBy { it.category }.eachCount()
-    assertEquals(6, byCat[HandbookCategory.ALCOHOL_DWI])
+    assertEquals(6, byCat["alcohol_dwi"])
     assertTrue(byCat.size > 1)
 
     val signsDrill =
       ExamGenerator.generateWeakTopicDrill(
         items,
-        targetCategory = HandbookCategory.SIGNS_MARKINGS,
+        targetCategory = "signs_markings",
         count = 10,
       )
     assertEquals(10, signsDrill.size)
-    assertTrue(signsDrill.all { it.category == HandbookCategory.SIGNS_MARKINGS })
+    assertTrue(signsDrill.all { it.category == "signs_markings" })
 
     assertTrue(ExamGenerator.generateWeakTopicDrill(items, count = 0).isEmpty())
     assertTrue(ExamGenerator.generateWeakTopicDrill(emptyList(), count = 10).isEmpty())
 
     // Category smaller than requested count returns available unique items cleanly
-    val tinyCategoryPool = items.filter { it.question.category == HandbookCategory.SIGNS_MARKINGS }.take(4)
+    val tinyCategoryPool = items.filter { it.question.category == "signs_markings" }.take(4)
     val tinyDrill =
       ExamGenerator.generateWeakTopicDrill(
         tinyCategoryPool,
-        targetCategory = HandbookCategory.SIGNS_MARKINGS,
+        targetCategory = "signs_markings",
         count = 10,
       )
     assertEquals(4, tinyDrill.size)
@@ -316,22 +313,22 @@ class PermitDomainTest {
   @Test
   fun categoryMastery_clearsNeedsAttentionAndKeepsMasteredConsistent() {
     val items =
-      NcHandbookSeedData.allQuestions.map { q ->
+      NC_QUESTIONS.map { q ->
         val p =
           when (q.category) {
-            HandbookCategory.RULES_SPEED ->
+            "rules_speed" ->
               CardProgressEntity(
                 questionId = q.id,
                 repetitions = 3,
                 intervalDays = 7.0,
                 lapses = 0,
                 totalCorrect = 2,
-                totalIncorrect = if (q.id == "rul_01" || q.id == "rul_02") 1 else 0,
+                totalIncorrect = if (q.id == "us-nc/rul_01" || q.id == "us-nc/rul_02") 1 else 0,
                 examCorrect = 2,
-                examIncorrect = if (q.id == "rul_01" || q.id == "rul_02") 1 else 0,
+                examIncorrect = if (q.id == "us-nc/rul_01" || q.id == "us-nc/rul_02") 1 else 0,
                 lastReviewedAt = 5000L,
               )
-            HandbookCategory.POINTS_PRIVILEGES ->
+            "points_privileges" ->
               // More misses than hits: must NOT count as 100% mastered even if reps >= 2
               CardProgressEntity(
                 questionId = q.id,
@@ -349,8 +346,8 @@ class PermitDomainTest {
         QuestionWithProgress(q, p)
       }
 
-    val masteries = MasteryCalculator.compute(items, nowMillis = 10_000L)
-    val rules = masteries.first { it.category == HandbookCategory.RULES_SPEED }
+    val masteries = MasteryCalculator.compute(items, NC.categories, NC.exam.passPercent, nowMillis = 10_000L)
+    val rules = masteries.first { it.category.id == "rules_speed" }
     // Every card answered right twice on exams; rul_01 and rul_02 also missed once each.
     val expectedAccuracy = Math.round(rules.totalCards * 2 * 100.0 / (rules.totalCards * 2 + 2)).toInt()
     assertEquals(expectedAccuracy, rules.accuracyPct)
@@ -358,7 +355,7 @@ class PermitDomainTest {
     assertEquals(100, rules.masteryPct)
     assertFalse("High accuracy with mastered cards should not flag Needs Focus", rules.needsAttention)
 
-    val points = masteries.first { it.category == HandbookCategory.POINTS_PRIVILEGES }
+    val points = masteries.first { it.category.id == "points_privileges" }
     assertEquals(0, points.masteredCards)
     assertTrue("Mastery % must be < 100 when cards have more incorrect than correct", points.masteryPct < 100)
     assertTrue(points.needsAttention)
@@ -366,16 +363,16 @@ class PermitDomainTest {
 
   @Test
   fun categoryMastery_singleCorrectReviewInFreshTopicIsNotFlaggedWeak() {
-    val firstSign = NcHandbookSeedData.allQuestions.first { it.category == HandbookCategory.SIGNS_MARKINGS }
+    val firstSign = NC_QUESTIONS.first { it.category == "signs_markings" }
     val items =
-      NcHandbookSeedData.allQuestions.map { q ->
+      NC_QUESTIONS.map { q ->
         val p =
           if (q.id == firstSign.id) FsrsScheduler.schedule(null, q.id, AnkiRating.GOOD, 1_000L)
           else null
         QuestionWithProgress(q, p)
       }
-    val signs = MasteryCalculator.compute(items, nowMillis = 1_000L)
-      .first { it.category == HandbookCategory.SIGNS_MARKINGS }
+    val signs = MasteryCalculator.compute(items, NC.categories, NC.exam.passPercent, nowMillis = 1_000L)
+      .first { it.category.id == "signs_markings" }
     assertEquals(1, signs.reviewedCards)
     assertNull("Flashcard self-ratings must not count as exam accuracy", signs.accuracyPct)
     assertFalse("One correct card must not flag a whole topic as weak", signs.needsAttention)
@@ -383,13 +380,13 @@ class PermitDomainTest {
     // A single AGAIN isn't enough evidence either...
     fun signsWithMisses(n: Int): Boolean {
       val missIds =
-        NcHandbookSeedData.allQuestions.filter { it.category == HandbookCategory.SIGNS_MARKINGS }.take(n).map { it.id }.toSet()
+        NC_QUESTIONS.filter { it.category == "signs_markings" }.take(n).map { it.id }.toSet()
       val withMisses = items.map {
         if (it.question.id in missIds) it.copy(progress = FsrsScheduler.schedule(null, it.question.id, AnkiRating.AGAIN, 1_000L))
         else it
       }
-      return MasteryCalculator.compute(withMisses, nowMillis = 1_000L)
-        .first { it.category == HandbookCategory.SIGNS_MARKINGS }
+      return MasteryCalculator.compute(withMisses, NC.categories, NC.exam.passPercent, nowMillis = 1_000L)
+        .first { it.category.id == "signs_markings" }
         .needsAttention
     }
     assertFalse("One miss must not flag a whole topic", signsWithMisses(1))
@@ -399,15 +396,15 @@ class PermitDomainTest {
 
   @Test
   fun passingScore_usesExactEightyPercentBoundary() {
-    assertTrue(isPassingScore(20, 25))
-    assertFalse(isPassingScore(19, 25))
-    assertTrue(isPassingScore(8, 10))
-    assertFalse(isPassingScore(0, 0))
+    assertTrue(isPassingScore(20, 25, 80))
+    assertFalse(isPassingScore(19, 25, 80))
+    assertTrue(isPassingScore(8, 10, 80))
+    assertFalse(isPassingScore(0, 0, 80))
   }
 
   @Test
   fun shuffledOptions_keepTheSameCorrectAnswerAndVaryPosition() {
-    val q = NcHandbookSeedData.allQuestions.first()
+    val q = NC_QUESTIONS.first()
     val correctText = q.options()[q.correctIndex]
     val positions = mutableSetOf<Int>()
     repeat(40) { seed ->
@@ -421,15 +418,15 @@ class PermitDomainTest {
 
   @Test
   fun signsTest_coversEverySignWithDistinctMeaningsAndNoOverlappingRailroadOptions() {
-    val test = ExamGenerator.generateSignsTest(Random(7))
-    assertEquals(TrafficSignType.entries.size, test.size)
-    assertEquals(TrafficSignType.entries.toSet(), test.mapNotNull { it.signType }.toSet())
+    val test = ExamGenerator.generateSignsTest(NC, Random(7))
+    assertEquals(NC.signTexts.size, test.size)
+    assertEquals(NC.signTexts.map { it.first }.toSet(), test.mapNotNull { it.signType }.toSet())
     test.forEach { q ->
       val sign = q.signType!!
-      assertEquals(sign.shortMeaning, q.options()[q.correctIndex])
+      assertEquals(NC.signs.getValue(sign.name).shortMeaning, q.options()[q.correctIndex])
       assertEquals(4, q.options().toSet().size)
       assertTrue(ExamGenerator.isSyntheticSignQuestion(q.id))
-      val rail = setOf(TrafficSignType.RAILROAD_CIRCLE.shortMeaning, TrafficSignType.RAILROAD_CROSSBUCK.shortMeaning)
+      val rail = setOf(NC.signs.getValue("RAILROAD_CIRCLE").shortMeaning, NC.signs.getValue("RAILROAD_CROSSBUCK").shortMeaning)
       assertTrue("Both railroad meanings offered for ${q.id}", q.options().count { it in rail } <= 1)
     }
   }

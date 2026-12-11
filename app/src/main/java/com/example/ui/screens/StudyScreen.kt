@@ -90,7 +90,11 @@ fun StudyScreen(
       horizontalArrangement = Arrangement.SpaceBetween,
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      TopicSelector(selected = uiState.selectedCategory, onSelect = onSelectCategory)
+      TopicSelector(
+        categories = uiState.categories,
+        selected = uiState.selectedCategory,
+        onSelect = onSelectCategory,
+      )
       if (!uiState.isSessionComplete && uiState.queue.isNotEmpty()) {
         Text(
           text = stringResource(R.string.study_position, uiState.currentIndex + 1, uiState.queue.size),
@@ -229,7 +233,11 @@ fun StudyScreen(
 }
 
 @Composable
-private fun TopicSelector(selected: HandbookCategory?, onSelect: (HandbookCategory?) -> Unit) {
+private fun TopicSelector(
+  categories: List<HandbookCategory>,
+  selected: HandbookCategory?,
+  onSelect: (HandbookCategory?) -> Unit,
+) {
   var expanded by rememberSaveable { mutableStateOf(false) }
   Box {
     Surface(
@@ -263,7 +271,7 @@ private fun TopicSelector(selected: HandbookCategory?, onSelect: (HandbookCatego
           onSelect(null)
         },
       )
-      HandbookCategory.entries.forEach { cat ->
+      categories.forEach { cat ->
         DropdownMenuItem(
           text = { Text(cat.title) },
           onClick = {

@@ -60,7 +60,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.domain.PASSING_SCORE_PERCENT
 import com.example.model.CategoryMastery
 import com.example.model.HandbookCategory
 import com.example.ui.theme.BrandAccent
@@ -119,14 +118,14 @@ fun HomeScreen(
                   R.plurals.home_readiness_basis,
                   uiState.readinessTestCount,
                   uiState.readinessTestCount,
-                  PASSING_SCORE_PERCENT,
+                  uiState.passPercent,
                 ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
         Spacer(modifier = Modifier.width(16.dp))
-        ReadinessRing(readinessPct = uiState.readinessPct)
+        ReadinessRing(readinessPct = uiState.readinessPct, passPercent = uiState.passPercent)
       }
     }
 
@@ -427,7 +426,7 @@ private fun CategoryRow(mastery: CategoryMastery, onClick: () -> Unit) {
         .heightIn(min = 48.dp)
         .clickable(onClick = onClick)
         .padding(horizontal = 16.dp, vertical = 14.dp)
-        .testTag("home_category_${mastery.category.name}"),
+        .testTag("home_category_${mastery.category.id}"),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
@@ -438,7 +437,7 @@ private fun CategoryRow(mastery: CategoryMastery, onClick: () -> Unit) {
         color = MaterialTheme.colorScheme.onSurface,
       )
       Text(
-        text = mastery.category.handbookChapter,
+        text = mastery.category.source,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -462,10 +461,10 @@ private fun CategoryRow(mastery: CategoryMastery, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ReadinessRing(readinessPct: Int?) {
+private fun ReadinessRing(readinessPct: Int?, passPercent: Int) {
   // Theme colors are composable reads, so capture them before entering the DrawScope.
   val track = CarolinaBlueContainer
-  val arc = if ((readinessPct ?: 0) >= PASSING_SCORE_PERCENT) GoodGreen else BrandAccent
+  val arc = if ((readinessPct ?: 0) >= passPercent) GoodGreen else BrandAccent
   val description =
     readinessPct?.let { stringResource(R.string.home_readiness_cd, it) }
       ?: stringResource(R.string.home_readiness_none)
