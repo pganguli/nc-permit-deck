@@ -26,6 +26,8 @@ app/src/main/java/com/example/
   ui/            Compose theme, navigation shell, screens, ViewModels
 app/src/main/assets/banks/   Question banks, one JSON file per jurisdiction (us-nc.json)
 docs/                        Question bank format and JSON Schema
+art/icon/                    Launcher icon source; `python3 art/icon/build_icons.py` regenerates it
+fastlane/metadata/           Play Store listing text and screenshots
 ```
 
 ## Build & test
