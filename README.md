@@ -57,3 +57,16 @@ keytool -genkeypair -keystore debug.keystore -storepass android -alias androidde
 ```
 
 or remove the `signingConfig = signingConfigs.getByName("debugConfig")` line.
+
+### Release builds
+
+The Play upload key is `./my-upload-key.jks`, with its passwords in `./release-signing.env`. Both
+are git-ignored; keep backups of both somewhere other than this machine. To build the bundle for
+Play:
+
+```sh
+set -a; . ./release-signing.env; set +a
+./gradlew bundleRelease   # app/build/outputs/bundle/release/app-release.aab
+```
+
+Raise `versionCode` in `app/build.gradle.kts` before every upload after the first.

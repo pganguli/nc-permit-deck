@@ -19,3 +19,7 @@ debug.keystore
 .android-preview/
 # Kotlin language server index
 kls_database.db
+
+# Release signing (never commit; back up off this machine)
+*.jks
+release-signing.env
