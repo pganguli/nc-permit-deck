@@ -70,3 +70,8 @@ set -a; . ./release-signing.env; set +a
 ```
 
 Raise `versionCode` in `app/build.gradle.kts` before every upload after the first.
+
+## License
+
+MIT; see [LICENSE](LICENSE). NC Permit Deck is an independent study aid, not affiliated with or
+endorsed by the North Carolina Division of Motor Vehicles (NCDMV) or NCDOT.
