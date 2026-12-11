@@ -74,6 +74,23 @@ Learner progress is keyed by `<bank id>/<question id>`, for example `us-nc/lic_0
 - **Category ids are stored in exam history.** Renaming one makes past drills show a generic
   "topic" label. Titles can change freely.
 
+## Source handbook
+
+The NC bank is checked against the **North Carolina Driver Handbook, Revised December 2026**
+(108 pages), from the URL in `source.url`. Page numbers in citations are the handbook's printed
+page numbers; in a PDF viewer, add 2 (printed page 12 is PDF page 14).
+
+The PDF isn't kept in this repository. NCDMV replaces the file at that URL when it publishes a
+new edition, so confirm you have the same copy before reviewing questions against it:
+
+```sh
+sha256sum nc-driver-handbook.pdf
+# d41d0f215b83037522771640754e57e929efbf7be596b8b98fed611e3729d796
+```
+
+If the checksum differs, it's a different edition: re-check the questions against it and update
+`source.edition`, `version`, and the checksum here.
+
 ## Writing good questions
 
 `PermitDomainTest` enforces these rules for the NC bank:
