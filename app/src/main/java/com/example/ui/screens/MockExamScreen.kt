@@ -53,6 +53,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -430,33 +431,37 @@ private fun ActiveExamView(
         )
       }
 
-      AnimatedVisibility(visible = uiState.isAnswerLocked) {
-        val wasCorrect = uiState.selectedOptionIndex == question.correctIndex
-        val (bg, fg) = if (wasCorrect) GoodGreenBg to GoodGreen else AgainRedBg to AgainRed
-        Surface(
-          modifier = Modifier.fillMaxWidth().testTag("instant_explanation_card"),
-          shape = MaterialTheme.shapes.medium,
-          color = bg,
-          border = BorderStroke(1.dp, fg.copy(alpha = 0.4f)),
-        ) {
-          Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+      // Keyed per question: otherwise Next collapses this while it already shows the next
+      // question's explanation.
+      key(uiState.currentIndex, question.id) {
+        AnimatedVisibility(visible = uiState.isAnswerLocked) {
+          val wasCorrect = uiState.selectedOptionIndex == question.correctIndex
+          val (bg, fg) = if (wasCorrect) GoodGreenBg to GoodGreen else AgainRedBg to AgainRed
+          Surface(
+            modifier = Modifier.fillMaxWidth().testTag("instant_explanation_card"),
+            shape = MaterialTheme.shapes.medium,
+            color = bg,
+            border = BorderStroke(1.dp, fg.copy(alpha = 0.4f)),
           ) {
-            Text(
-              text =
-                stringResource(
-                  if (wasCorrect) R.string.exam_feedback_correct else R.string.exam_feedback_incorrect,
-                  question.handbookSection,
-                ),
-              style = MaterialTheme.typography.labelLarge,
-              color = fg,
-            )
-            Text(
-              text = question.explanation,
-              style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.onSurface,
-            )
+            Column(
+              modifier = Modifier.padding(16.dp),
+              verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+              Text(
+                text =
+                  stringResource(
+                    if (wasCorrect) R.string.exam_feedback_correct else R.string.exam_feedback_incorrect,
+                    question.handbookSection,
+                  ),
+                style = MaterialTheme.typography.labelLarge,
+                color = fg,
+              )
+              Text(
+                text = question.explanation,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+            }
           }
         }
       }

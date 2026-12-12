@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -176,26 +177,30 @@ fun StudyScreen(
               style = MaterialTheme.typography.headlineSmall,
               color = MaterialTheme.colorScheme.onSurface,
             )
-            AnimatedVisibility(visible = uiState.isFlipped, enter = fadeIn(), exit = fadeOut()) {
-              Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                Surface(
-                  color = CarolinaBlueContainer,
-                  shape = MaterialTheme.shapes.medium,
-                  modifier = Modifier.fillMaxWidth(),
-                ) {
+            // Keyed per card: otherwise moving to the next card fades this out while it already
+            // shows the next card's answer.
+            key(uiState.currentIndex, currentCard.question.id) {
+              AnimatedVisibility(visible = uiState.isFlipped, enter = fadeIn(), exit = fadeOut()) {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                  HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                  Surface(
+                    color = CarolinaBlueContainer,
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.fillMaxWidth(),
+                  ) {
+                    Text(
+                      text = currentCard.question.flashcardAnswer,
+                      style = MaterialTheme.typography.titleMedium,
+                      color = TarHeelNavy,
+                      modifier = Modifier.padding(16.dp),
+                    )
+                  }
                   Text(
-                    text = currentCard.question.flashcardAnswer,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TarHeelNavy,
-                    modifier = Modifier.padding(16.dp),
+                    text = currentCard.question.explanation,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
                 }
-                Text(
-                  text = currentCard.question.explanation,
-                  style = MaterialTheme.typography.bodyMedium,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
               }
             }
           }
