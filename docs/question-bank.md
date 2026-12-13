@@ -1,18 +1,18 @@
 # Question bank format
 
-Each jurisdiction's questions live in one JSON file under `app/src/main/assets/banks/`, named
+Each jurisdiction's questions live in one JSON file under `src/banks/`, named
 after the bank id (`us-nc.json`). The file is plain text so changes can be reviewed line by line
 in a pull request. [`question-bank.schema.json`](question-bank.schema.json) describes the format.
 Editors that support JSON Schema, such as VS Code, validate the file as you type through its
 `$schema` key.
 
-The app currently ships one bank, North Carolina (`us-nc`), and loads it on startup.
+The app currently ships one bank, North Carolina (`us-nc`), bundled into the build.
 
 ## File layout
 
 ```jsonc
 {
-  "$schema": "../../../../../docs/question-bank.schema.json",
+  "$schema": "../../docs/question-bank.schema.json",
   "formatVersion": 1,            // format of this file; the app rejects versions it doesn't know
   "id": "us-nc",                 // permanent: prefixes every stored question id
   "name": "North Carolina",
@@ -60,7 +60,7 @@ The app currently ships one bank, North Carolina (`us-nc`), and loads it on star
 
 - **Options** must be exactly four distinct strings. The app shuffles them each time a question
   is shown, so their order in the file doesn't matter.
-- **Signs** use the drawings built into the app (`TrafficSignType`); the schema lists the valid
+- **Signs** use the drawings built into the app (`SIGN_INFO` in `src/domain/signs.ts`); the schema lists the valid
   names. The bank supplies only the wording, because meanings and page citations differ by state.
   The practice signs test uses every sign in `signs`, so a bank needs at least four for it.
 
@@ -93,7 +93,7 @@ If the checksum differs, it's a different edition: re-check the questions agains
 
 ## Writing good questions
 
-`PermitDomainTest` enforces these rules for the NC bank:
+`test/bankContent.test.ts` enforces these rules for the NC bank:
 
 - Cite the handbook page in `source`, for example `(p. 12)` or `(pp. 47, 53)`.
 - Don't let length give the answer away. The correct option may be strictly the longest in at
@@ -106,13 +106,13 @@ If the checksum differs, it's a different edition: re-check the questions agains
 
 1. Copy `us-nc.json` to `us-xx.json` and set `id` to `us-xx`. Rewrite `name`, `source`, and `exam`
    from that state's handbook, then replace every category, key fact, sign meaning, and question.
-2. Run `./gradlew testDebugUnitTest`. `QuestionBankTest` parses every bundled bank and lists any
+2. Run `npm test`. `test/questionBank.test.ts` parses every bundled bank and lists any
    problems: duplicate ids, unknown categories, bad answer indexes, empty fields, and so on.
 
 The data layer is ready for several banks: question ids and exam history are scoped per bank,
 and resetting progress affects only the current bank. Two pieces don't exist yet:
 
-- **Choosing a bank in the app.** `MainActivity` always loads `QuestionBanks.DEFAULT_BANK_ID`. A
-  picker would store the chosen id in settings and rebuild the repository.
-- **Importing community banks at runtime.** `QuestionBanks.parse` already validates any JSON
-  text, so an importer would read a file the learner picks, parse it, and store it in app storage.
+- **Choosing a bank in the app.** `src/main.tsx` always loads `us-nc.json`. A picker would store
+  the chosen id and build the repository and controllers for that bank.
+- **Importing community banks at runtime.** `parseBank` already validates any JSON text, so an
+  importer would read a file the learner picks, parse it, and keep it in browser storage.

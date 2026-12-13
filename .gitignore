@@ -1,25 +1,17 @@
-*.iml
-.gradle
-.kotlin
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+node_modules/
+dist/
+dev-dist/
+test-artifacts/
+*.tsbuildinfo
 .DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
 .env
-debug.keystore
-.android-preview/
-# Kotlin language server index
-kls_database.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
 
-# Release signing (never commit; back up off this machine)
+# Left over from the Android app (see the android-archive branch). Never commit signing keys.
 *.jks
+*.keystore
 release-signing.env
+local.properties
+kls_database.db

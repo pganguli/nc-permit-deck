@@ -1,0 +1,40 @@
+{
+  "name": "nc-permit-deck",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Spaced-repetition flashcards and practice tests for the North Carolina learner permit knowledge test.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/outfit": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "fflate": "^0.8.4",
+    "preact": "^11.3.0",
+    "sql.js": "^1.17.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.19",
+    "@preact/preset-vite": "^2.10.6",
+    "@testing-library/preact": "^3.2.6",
+    "@types/node": "^26.6.12",
+    "@types/sql.js": "^1.16.1",
+    "jsdom": "^31.2.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-window": "^7.4.1"
+  }
+}
