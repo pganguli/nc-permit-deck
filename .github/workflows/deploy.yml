@@ -1,10 +1,11 @@
-# Tests, builds, and publishes the app to GitHub Pages on every push to main.
+# Tests, builds, and publishes the app to GitHub Pages on every push to pwa.
+# Pull requests are tested and built but not published.
 # One-time setup: repository Settings → Pages → Source: "GitHub Actions".
 name: Deploy
 
 on:
   push:
-    branches: [main]
+    branches: [pwa]
   pull_request:
   workflow_dispatch:
 
@@ -28,12 +29,12 @@ jobs:
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/pwa' && github.event_name != 'pull_request'
         with:
           path: dist
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/pwa' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:
