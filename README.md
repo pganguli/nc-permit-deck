@@ -69,7 +69,7 @@ answer-length cue, no sign descriptions in sign questions).
 
 `dist/` is a static site with relative paths, so any static host works. The included workflow
 (`.github/workflows/deploy.yml`) tests, builds, and publishes to GitHub Pages on every push to
-`main`. Enable it once under **Settings → Pages → Source: GitHub Actions**.
+`pwa`; pull requests into `pwa` must pass its `build` job. Enable it once under **Settings → Pages → Source: GitHub Actions**.
 
 ## License
 
