@@ -475,8 +475,11 @@ main {
 .list > * + * {
   border-top: 1px solid var(--outline);
 }
-.list-row:not(.static):hover {
-  background: var(--surface-variant);
+/* Hover styles need a real pointer; on touch screens they'd stick to the last tapped element. */
+@media (hover: hover) {
+  .list-row:not(.static):hover {
+    background: var(--surface-variant);
+  }
 }
 .list-row:focus-visible {
   outline-offset: -3px;
@@ -568,8 +571,10 @@ main {
   opacity: 0.45;
   cursor: not-allowed;
 }
-.btn:not(:disabled):hover {
-  filter: brightness(1.08);
+@media (hover: hover) {
+  .btn:not(:disabled):hover {
+    filter: brightness(1.08);
+  }
 }
 .btn:not(:disabled):active {
   filter: brightness(0.95);
@@ -598,9 +603,11 @@ main {
   border-color: var(--outline);
   color: var(--navy);
 }
-.btn-outline:not(:disabled):hover {
-  background: var(--surface-variant);
-  filter: none;
+@media (hover: hover) {
+  .btn-outline:not(:disabled):hover {
+    background: var(--surface-variant);
+    filter: none;
+  }
 }
 .btn-outline-navy {
   background: transparent;
@@ -615,9 +622,11 @@ main {
 .btn-text.danger {
   color: var(--again);
 }
-.btn-text:not(:disabled):hover {
-  background: var(--surface-variant);
-  filter: none;
+@media (hover: hover) {
+  .btn-text:not(:disabled):hover {
+    background: var(--surface-variant);
+    filter: none;
+  }
 }
 .card-navy .btn-accent {
   background: var(--accent);
@@ -635,8 +644,10 @@ main {
   cursor: pointer;
   flex: none;
 }
-.icon-btn:hover {
-  background: var(--surface-variant);
+@media (hover: hover) {
+  .icon-btn:hover {
+    background: var(--surface-variant);
+  }
 }
 
 .kbd-hint {
@@ -717,9 +728,13 @@ main {
   font: 400 14px/20px var(--font-body);
   cursor: pointer;
 }
-.menu-item:hover,
 .menu-item[aria-selected='true'] {
   background: var(--surface-variant);
+}
+@media (hover: hover) {
+  .menu-item:hover {
+    background: var(--surface-variant);
+  }
 }
 .menu-item[aria-selected='true'] {
   font-weight: 600;
@@ -790,8 +805,10 @@ main {
   border-radius: 14px;
   cursor: pointer;
 }
-.rating:hover {
-  filter: brightness(0.97);
+@media (hover: hover) {
+  .rating:hover {
+    filter: brightness(0.97);
+  }
 }
 .rating-again {
   background: var(--again-bg);
@@ -953,8 +970,10 @@ main {
 .option[aria-disabled='true'] {
   cursor: default;
 }
-.option:not([aria-disabled='true']):hover {
-  background: var(--surface-variant);
+@media (hover: hover) {
+  .option:not([aria-disabled='true']):hover {
+    background: var(--surface-variant);
+  }
 }
 .option-letter {
   font: 600 14px/20px var(--font-body);
@@ -965,8 +984,10 @@ main {
   border: 2px solid var(--navy);
   padding: 13px 15px;
 }
-.option-selected:not([aria-disabled='true']):hover {
-  background: var(--accent-container);
+@media (hover: hover) {
+  .option-selected:not([aria-disabled='true']):hover {
+    background: var(--accent-container);
+  }
 }
 .option-selected .option-letter {
   color: var(--navy);
@@ -1227,8 +1248,10 @@ main {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.toast .toast-action:hover {
-  background: color-mix(in srgb, var(--on-navy) 12%, transparent);
+@media (hover: hover) {
+  .toast .toast-action:hover {
+    background: color-mix(in srgb, var(--on-navy) 12%, transparent);
+  }
 }
 
 .spinner {
