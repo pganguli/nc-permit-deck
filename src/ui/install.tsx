@@ -38,6 +38,10 @@ export function isIos(): boolean {
   );
 }
 
+export function isAndroid(): boolean {
+  return /Android/i.test(navigator.userAgent);
+}
+
 function readDismissed(): boolean {
   try {
     return localStorage.getItem(DISMISS_KEY) === '1';
@@ -61,7 +65,10 @@ export function InstallCard() {
 
   if (dismissed || isStandalone()) return null;
   const ios = isIos();
-  if (!deferredPrompt && !ios) return null;
+  // Chrome only fires its install prompt after it judges the site engaging enough, so Android
+  // gets the menu steps until then (and in browsers that never fire it, like Firefox).
+  const androidHint = !deferredPrompt && !ios && isAndroid();
+  if (!deferredPrompt && !ios && !androidHint) return null;
 
   const dismiss = () => {
     setDismissed(true);
@@ -85,6 +92,11 @@ export function InstallCard() {
           Tap <Icon name="share" size={16} class="inline-icon" aria-label="Share" /> <strong>Share</strong>, then{' '}
           <strong>Add to Home Screen</strong>. It works offline, and Safari keeps your progress. Without it,
           Safari can erase your progress if you don't visit for a week.
+        </p>
+      ) : androidHint ? (
+        <p class="body-sm muted">
+          Open your browser's <strong>⋮</strong> menu and tap <strong>Add to home screen</strong>, then choose{' '}
+          <strong>Install</strong>. It opens from your app drawer like any app, even offline.
         </p>
       ) : (
         <>
